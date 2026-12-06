@@ -309,10 +309,10 @@
               <line x1="2" y1="12" x2="22" y2="12"></line>
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
             </svg>
-            <span>SHOWCASE · GLOBAL NETWORK</span>
+            <span>EXTERNAL PROFILES · DIRECTORY</span>
           </div>
-          <h2 class="connect-hero-title">WHERE TO FIND ME</h2>
-          <p class="connect-hero-blurb">Verified profiles across social channels, video streaming, Discord messaging, and digital 3D & developer marketplaces.</p>
+          <h2 class="connect-hero-title">CONNECT & PROFILES</h2>
+          <p class="connect-hero-blurb">Official profiles across social platforms, video channels, Discord, code repositories, and 3D asset marketplaces.</p>
         </header>
 
         <!-- Section 1: Social Media Hub -->

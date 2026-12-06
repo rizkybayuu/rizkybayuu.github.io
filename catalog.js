@@ -1,5 +1,5 @@
 /* ============================================================================
-   Rizky Bayu — constellation detail catalog
+   Rizky Bayuu — constellation detail catalog
    ----------------------------------------------------------------------------
    One entry per constellation star (keys match .constellation-node[data-id]).
    Everything here is DATA ONLY: URLs point at the externally hosted media
@@ -23,10 +23,15 @@
      tag  small meta label    alt  secondary link {label, u}
      gallery  extra Drive ids shown as a screenshot strip
    ========================================================================== */
+const _ACTIVE_SITE_HOST = (typeof window !== 'undefined' && window.location && window.location.hostname && window.location.hostname.toLowerCase().includes('github.io'))
+  ? 'rizkybayuu.github.io'
+  : 'rizkybayuu.gitlab.io';
+
 window.RIZKYBY_CATALOG = {
   order: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'],
   categories: {
     '1': {
+      slug: '3d-motion-graphics',
       title: '3D Motion Graphics',
       blurb: 'Animated 3D scenes blending typography, objects and dynamic camera motion.',
       accent: '#ff9d66',
@@ -51,6 +56,7 @@ window.RIZKYBY_CATALOG = {
       ]
     },
     '2': {
+      slug: 'realistic-3d-render',
       title: 'Realistic 3D Render',
       blurb: 'Photorealistic renders exploring light, materials and architectural mood.',
       accent: '#ffb98a',
@@ -72,15 +78,16 @@ window.RIZKYBY_CATALOG = {
           d: 'Blender 4.0 study: authentic glass refraction, condensation, brass kettle.' },
         { t: 'Rolls Royce Phantom V', p: 'instagram', e: 'C9FIGbTSd5N', shape: 'square', tag: 'Hard Surface',
           u: 'https://www.instagram.com/p/C9FIGbTSd5N/',
-          d: 'Exacting automotive reproduction: clearcoat reflections, studio lighting.' },
+          d: 'Automotive hard-surface render with clearcoat shaders and studio lighting.' },
         { t: 'Abandoned Classroom', p: 'instagram', e: 'DMzqo-Tv8kM', shape: 'vertical', fill: 0.8, tag: 'Interior',
           u: 'https://www.instagram.com/p/DMzqo-Tv8kM/',
           d: 'Natural ambient daylight balanced against warm indoor accents and materials.' }
       ]
     },
     '3': {
+      slug: 'isometric',
       title: 'Isometric',
-      blurb: 'Cozy isometric dioramas and miniature room studies, built one day at a time.',
+      blurb: 'Isometric dioramas and miniature interior scenes, built sequentially.',
       accent: '#ffd08a',
       layout: 'instagram-gallery-uniform',
       cols: 3,
@@ -113,8 +120,9 @@ window.RIZKYBY_CATALOG = {
       ]
     },
     '4': {
+      slug: 'surrealism',
       title: 'Surrealism',
-      blurb: 'Dreamlike 3D scenes with impossible geometry and emotive colour.',
+      blurb: 'Surreal 3D scenes exploring non-standard geometry and stylized lighting.',
       accent: '#e08cff',
       layout: 'instagram-gallery-uniform',
       cols: 2,
@@ -122,21 +130,22 @@ window.RIZKYBY_CATALOG = {
       items: [
         { t: 'Musholla Above the Clouds', p: 'instagram', e: 'C11xXl0B_OF', aspect: 1, tag: 'Dreamscape',
           u: 'https://www.instagram.com/p/C11xXl0B_OF/',
-          d: 'A small prayer house floating serenely among the clouds at golden hour.' },
+          d: 'Small prayer house suspended in golden-hour cloud layers.' },
         { t: 'Boat in a Bottle', p: 'instagram', e: 'C3bes_TSWtC', aspect: 4 / 3, tag: 'Dreamscape',
           u: 'https://www.instagram.com/p/C3bes_TSWtC/',
           d: 'A boat sealed inside a glass bottle, resting on sand over an XY-plane geometry.' },
         { t: 'Chess Surreal City', p: 'instagram', e: 'C8yw6uCyxMz', aspect: 1, tag: 'Study',
           u: 'https://www.instagram.com/p/C8yw6uCyxMz/',
-          d: 'A sprawling chessboard city: impossible urban scale and gravity play.' },
+          d: 'Chessboard urban scene exploring non-standard scale and perspective.' },
         { t: 'Surreal Study II', p: 'instagram', e: 'C81SoaoyvMy', aspect: 1, tag: 'Study',
           u: 'https://www.instagram.com/p/C81SoaoyvMy/',
           d: 'Second surreal pass with denser detail and deeper colour grading.' }
       ]
     },
     '5': {
+      slug: 'astronomy',
       title: 'Astronomy',
-      blurb: 'Cosmic-scale simulations of nebulae, planetary alignment and stellar light.',
+      blurb: 'Astronomical renders of planets, nebulae, and gravitational lensing.',
       accent: '#9aa6ff',
       layout: 'video-bare',
       thumb: '1V9npfNKz5U6w3T2-UXjkYK_EDN8V9pZ1',
@@ -153,6 +162,7 @@ window.RIZKYBY_CATALOG = {
       ]
     },
     '6': {
+      slug: 'vfx-dynamics',
       title: 'VFX & Dynamics',
       blurb: 'Physics-driven destruction and simulation work.',
       accent: '#ff6f5e',
@@ -171,6 +181,7 @@ window.RIZKYBY_CATALOG = {
       ]
     },
     '7': {
+      slug: 'procedural-modeling',
       title: 'Procedural Modeling',
       blurb: 'Node-based generators published as reusable assets.',
       accent: '#c07bff',
@@ -180,7 +191,7 @@ window.RIZKYBY_CATALOG = {
         { t: 'Procedural Staircase Generator', p: 'instagram', e: 'DcQsphEy-_1', shape: 'portrait', tag: 'Geometry Nodes',
           u: 'https://www.instagram.com/p/DcQsphEy-_1/',
           d: 'Parametric staircase asset generated in Blender Geometry Nodes, published on BlendKit.' },
-        { t: 'Curve to Stairs', p: 'blendkit', tag: 'Geometry Node', aspect: 1, thumb: 'https://public.blenderkit.com/thumbnails/assets/316be27d8839494d96c8ccccf71efdea/files/thumbnail_439db1c0-6b89-4dba-86b9-57252999d76f.png.512x512_q85.png', u: 'https://blendkit.com/asset-gallery-detail/316be27d-8839-494d-96c8-ccccf71efdea/?query=author_id%3A1305503', d: 'Powerful tool to turn curves to stairs with custom precise adjustment.' },
+        { t: 'Curve to Stairs', p: 'blendkit', tag: 'Geometry Node', aspect: 1, thumb: 'https://public.blenderkit.com/thumbnails/assets/316be27d8839494d96c8ccccf71efdea/files/thumbnail_439db1c0-6b89-4dba-86b9-57252999d76f.png.512x512_q85.png', u: 'https://blendkit.com/asset-gallery-detail/316be27d-8839-494d-96c8-ccccf71efdea/?query=author_id%3A1305503', d: 'Geometry Nodes utility converting curves to parametric stairs with custom controls.' },
         { t: 'Interpolate Factor', p: 'blendkit', tag: 'Geometry Node', aspect: 1, thumb: 'https://public.blenderkit.com/thumbnails/assets/45e0fb0228f74d44a6d0950c0a179001/files/thumbnail_3f88260a-8ae4-4823-9897-735311a086cb.png.512x512_q85.png', u: 'https://blendkit.com/asset-gallery-detail/a0e80466-b627-4d6c-a649-d0dfb8223a31/?query=author_id%3A1305503', d: 'Math interpolations node groups for geometry nodes.' },
         { t: 'Bayer Dithering Convert', p: 'blendkit', tag: 'Geometry Node', aspect: 1, thumb: 'https://public.blenderkit.com/thumbnails/assets/6fe9f00843574c2999bc62903493051f/files/thumbnail_a362c27a-0908-4133-8281-d258a0132ea9.png.512x512_q85.png', u: 'https://blendkit.com/asset-gallery-detail/6fe9f008-4357-4c29-99bc-62903493051f/?query=author_id%3A1305503', d: 'Effects node groups for bayer dithering conversion.' },
         { t: 'Procedural Halftone', p: 'blendkit', tag: 'Geometry Node', aspect: 1, thumb: 'https://public.blenderkit.com/thumbnails/assets/c4a60c95024441e3a30b515554e0ad3c/files/thumbnail_deab7982-ea9e-47ba-b07c-65f106facbbb.png.512x512_q85.png', u: 'https://blendkit.com/asset-gallery-detail/c4a60c95-0244-41e3-a30b-515554e0ad3c/?query=author_id%3A1305503', d: 'Procedural halftone effects node groups.' },
@@ -191,6 +202,7 @@ window.RIZKYBY_CATALOG = {
       ]
     },
     '8': {
+      slug: 'audio-music',
       title: 'Audio & Music',
       blurb: 'Original composition and vocal engineering.',
       accent: '#ff8fb1',
@@ -207,6 +219,7 @@ window.RIZKYBY_CATALOG = {
       ]
     },
     '9': {
+      slug: 'code-systems',
       title: 'Code & Systems',
       blurb: 'Software, systems and infrastructure I build and run.',
       accent: '#7fd1ff',
@@ -231,12 +244,17 @@ window.RIZKYBY_CATALOG = {
             { p: 'drive', e: '1tZsysFylBdMKOyrKoqfTy20uG35vbshA', u: 'https://drive.google.com/file/d/1tZsysFylBdMKOyrKoqfTy20uG35vbshA/view' }
           ],
           d: 'Hands-on deployment across VM hypervisors, retro Windows environments and bare-metal Void Linux.' },
-        { t: 'rizkybayuu.github.io', p: 'web', tag: 'This site',
-          u: 'https://rizkybayuu.github.io/',
-          d: 'The portfolio you are looking at: vanilla HTML, CSS and JS by hand, no framework.' }
+        { t: _ACTIVE_SITE_HOST, p: 'web', tag: 'v2.0 · This site',
+          u: `https://${_ACTIVE_SITE_HOST}/`,
+          alt: {
+            label: _ACTIVE_SITE_HOST.includes('gitlab') ? 'GitHub Pages' : 'GitLab Pages',
+            u: _ACTIVE_SITE_HOST.includes('gitlab') ? 'https://rizkybayuu.github.io/' : 'https://rizkybayuu.gitlab.io/'
+          },
+          d: 'Static portfolio (v2.0): vanilla HTML, CSS, and JavaScript with client-side path routing and zero frameworks.' }
       ]
     },
     '10': {
+      slug: 'graphic-design',
       title: 'Graphic Design',
       blurb: 'Editorial layout, print engineering and procedural raster pipelines.',
       accent: '#ffc46b',
@@ -261,6 +279,7 @@ window.RIZKYBY_CATALOG = {
       ]
     },
     '11': {
+      slug: 'video-editing',
       title: 'Video Editing',
       blurb: 'Pacing, beat synchronisation and colour treatment for social video.',
       accent: '#b18cff',

@@ -4,12 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>rizkybayuu.github.io</title>
+  <meta name="version" content="v2.0">
+  <title>rizkybayuu · v2.0</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231a1030'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ff9d66'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261009c">
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = window.sessionStorage.getItem('rb_redirect');
+        if (saved) window.sessionStorage.removeItem('rb_redirect');
+      } catch (_) {}
+      if (saved && saved.charAt(0) === '/' && saved.charAt(1) !== '/') {
+        try { window.history.replaceState(null, '', saved); } catch (_) {}
+      }
+      var path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+      var hash = (window.location.hash || '').replace(/^#\/?/, '').toLowerCase();
+      if ((path !== '/' && path !== '/index.html') || (hash && /^(works?|skills?|projects?|connect|hire(-me)?|support|donate)$/.test(hash))) {
+        document.documentElement.classList.add('route-direct');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/style.css?v=2.0.4">
 </head>
 <body>
   <div id="bg-base"></div>
@@ -18,12 +36,15 @@
   <div id="bg-starfield"></div>
 
   <main id="app">
+    <span id="site-version" class="site-version" aria-label="Portfolio version v2.0">v2.0</span>
     <nav id="site-nav" class="site-nav nav-bar-hidden" aria-label="Main navigation">
       <ul class="nav-list">
-        <li><a href="#work" class="nav-link" data-nav="work">Works</a></li>
-        <li><a href="#skills" class="nav-link" data-nav="skills">Skills</a></li>
-        <li><a href="#connect" class="nav-link" data-nav="connect">Connect</a></li>
-        <li><a href="#hire" class="nav-link" data-nav="hire">Hire Me</a></li>
+        <li><a href="/works" class="nav-link" data-nav="work">Works</a></li>
+        <li><a href="/skills" class="nav-link" data-nav="skills">Skills</a></li>
+        <li><a href="/projects" class="nav-link" data-nav="projects">Projects</a></li>
+        <li><a href="/connect" class="nav-link" data-nav="connect">Connect</a></li>
+        <li><a href="/hire" class="nav-link" data-nav="hire">Hire Me</a></li>
+        <li><a href="/support" class="nav-link" data-nav="support">Support</a></li>
       </ul>
       <button id="nav-back" class="nav-back-btn" type="button" aria-label="Back to constellation">Back</button>
     </nav>
@@ -203,10 +224,10 @@
                     <line x1="6" y1="12" x2="6" y2="12"></line><line x1="10" y1="12" x2="10" y2="12"></line><line x1="14" y1="12" x2="14" y2="12"></line><line x1="18" y1="12" x2="18" y2="12"></line>
                     <line x1="7" y1="16" x2="17" y2="16"></line>
                   </svg>
-                  <span>SHOWCASE · RAW CADENCE</span>
+                  <span>INPUT METRICS · TOUCH TYPING</span>
                 </div>
-                <h2 class="sd-title">THIS IS HOW FAST I TYPE</h2>
-                <p class="sd-blurb">A live demonstration of my 60 WPM touch typing flow. Watch thoughts translate into code in real-time with zero-look muscle memory.</p>
+                <h2 class="sd-title">TOUCH TYPING BENCHMARK</h2>
+                <p class="sd-blurb">Interactive 60 WPM touch-typing simulation modeling standard 10-finger QWERTY keystroke pacing and inline error correction.</p>
               </div>
 
               <!-- Stats Bar -->
@@ -255,7 +276,7 @@
                 <div class="sd-sim-topbar">
                   <div class="sd-sim-kicker">
                     <span class="sd-pulse-dot"></span>
-                    <span>LIVE CADENCE SHOWCASE · 60 WPM FLOW</span>
+                    <span>LIVE SIMULATOR · 60 WPM TARGET</span>
                   </div>
                   <div class="sd-telemetry">
                     <div class="sd-telemetry-badge">
@@ -281,7 +302,7 @@
                 </div>
 
                 <div class="sd-sim-footer">
-                  <span class="sd-sim-footnote">Simulating real-time keystroke cadence (~5 keys/sec) with natural inter-key rhythm, micro-pauses, and human self-corrections.</span>
+                  <span class="sd-sim-footnote">Simulated keystroke pacing (~5 keys/sec) with bigram timing variance, word pauses, and inline typo recovery.</span>
                 </div>
               </div>
             </div>
@@ -299,6 +320,15 @@
       </div>
     </div>
 
+    <!-- Projects View -->
+    <div id="projects-view" class="view">
+      <div class="projects-atmo-bg" id="projects-atmo-bg" aria-hidden="true"></div>
+      <div class="work-container projects-container">
+        <div class="projects-display-area" id="projects-grid"></div>
+        <section class="projects-detail" id="projects-detail" aria-hidden="true"></section>
+      </div>
+    </div>
+
     <!-- Connect View -->
     <div id="connect-view" class="view">
       <div class="work-container connect-container">
@@ -312,12 +342,22 @@
         <div class="hire-display-area" id="hire-content"></div>
       </div>
     </div>
+
+    <!-- Support View -->
+    <div id="support-view" class="view">
+      <div class="work-container support-container">
+        <div class="support-display-area" id="support-content"></div>
+      </div>
+    </div>
   </main>
 
-  <script src="catalog.js?v=20261009"></script>
-  <script src="skills.js?v=20261009d"></script>
-  <script src="connect.js?v=20261009"></script>
-  <script src="hire.js?v=20261009"></script>
-  <script src="script.js?v=20261009"></script>
+  <script src="/catalog.js?v=2.0.3"></script>
+  <script src="/skills.js?v=2.0.3"></script>
+  <script src="/project-showcase.js?v=2.0.3"></script>
+  <script src="/projects.js?v=2.0.3"></script>
+  <script src="/connect.js?v=2.0.3"></script>
+  <script src="/hire.js?v=2.0.3"></script>
+  <script src="/support.js?v=2.0.4"></script>
+  <script src="/script.js?v=2.0.3"></script>
 </body>
 </html>

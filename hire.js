@@ -109,7 +109,7 @@
       badge: 'Visual Inquiries',
       accent: '#e1306c',
       accentRgb: '225, 48, 108',
-      blurb: 'Drop a DM directly on Instagram to discuss visual concepts, custom renders, or artwork commissions.',
+      blurb: 'Direct message via Instagram for visual concepts, custom renders, or commission inquiries.',
       isDualLink: true,
       dualLinks: [
         { label: 'DM Art Profile ↗', url: 'https://www.instagram.com/rizkyby.art/' },
@@ -132,7 +132,7 @@
       category: '3D Motion',
       tag: 'Reel',
       url: 'https://www.instagram.com/p/DYw6a_qTa1U/',
-      thumb: 'assets/media/showcase/DYw6a_qTa1U.jpg',
+      thumb: '/assets/media/showcase/DYw6a_qTa1U.jpg',
       desc: 'Terminal command streams, cyber lighting and rhythmic typography.'
     },
     {
@@ -140,7 +140,7 @@
       category: 'Realistic 3D',
       tag: 'Render',
       url: 'https://www.instagram.com/p/DYvvJbXkmjn/',
-      thumb: 'assets/media/showcase/DYvvJbXkmjn.jpg',
+      thumb: '/assets/media/showcase/DYvvJbXkmjn.jpg',
       desc: 'Waterside deck bathed in tranquil twilight illumination.'
     },
     {
@@ -148,7 +148,7 @@
       category: 'Surrealism',
       tag: 'Dreamscape',
       url: 'https://www.instagram.com/p/C11xXl0B_OF/',
-      thumb: 'assets/media/showcase/C11xXl0B_OF.jpg',
+      thumb: '/assets/media/showcase/C11xXl0B_OF.jpg',
       desc: 'Serene floating prayer sanctuary among golden hour clouds.'
     },
     {
@@ -156,7 +156,7 @@
       category: 'Isometric 3D',
       tag: 'Workspace',
       url: 'https://www.instagram.com/p/DH0IoOgyL6g/',
-      thumb: 'assets/media/showcase/DH0IoOgyL6g.jpg',
+      thumb: '/assets/media/showcase/DH0IoOgyL6g.jpg',
       desc: 'Detailed personalised farewell workspace closing the series.'
     },
     {
@@ -164,7 +164,7 @@
       category: '3D Motion',
       tag: 'Reel',
       url: 'https://www.instagram.com/p/DMzrefzvxnM/',
-      thumb: 'assets/media/showcase/DMzrefzvxnM.jpg',
+      thumb: '/assets/media/showcase/DMzrefzvxnM.jpg',
       desc: 'Sweeping camera moves, material texture & fluid light.'
     },
     {
@@ -172,7 +172,7 @@
       category: 'Astronomy VFX',
       tag: 'Simulation',
       url: 'https://www.instagram.com/p/C9CVPMnyBRe/',
-      thumb: 'assets/media/showcase/C9CVPMnyBRe.jpg',
+      thumb: '/assets/media/showcase/C9CVPMnyBRe.jpg',
       desc: 'Lensed light accretion disc simulation and galactic depth.'
     },
     {
@@ -180,7 +180,7 @@
       category: 'VFX & Dynamics',
       tag: 'Simulation',
       url: 'https://www.instagram.com/p/DMzpw5zPtLg/',
-      thumb: 'assets/media/showcase/DMzpw5zPtLg.jpg',
+      thumb: '/assets/media/showcase/DMzpw5zPtLg.jpg',
       desc: 'Roadway fracturing debris simulation with dust dynamics.'
     },
     {
@@ -188,7 +188,7 @@
       category: 'Procedural',
       tag: 'Geometry Nodes',
       url: 'https://www.instagram.com/p/DcQsphEy-_1/',
-      thumb: 'assets/media/showcase/DcQsphEy-_1.jpg',
+      thumb: '/assets/media/showcase/DcQsphEy-_1.jpg',
       desc: 'Parametric staircase asset generated via Geometry Nodes.'
     },
     {
@@ -196,7 +196,7 @@
       category: 'Archviz',
       tag: 'Interior',
       url: 'https://www.instagram.com/p/DRZH4ZwkmBj/',
-      thumb: 'assets/media/showcase/DRZH4ZwkmBj.jpg',
+      thumb: '/assets/media/showcase/DRZH4ZwkmBj.jpg',
       desc: 'Folded-paper architecture with daylight bounce and raw concrete.'
     },
     {
@@ -204,7 +204,7 @@
       category: 'Realistic 3D',
       tag: 'Blender 4.0',
       url: 'https://www.instagram.com/p/C4LROTsyVNZ/',
-      thumb: 'assets/media/showcase/C4LROTsyVNZ.jpg',
+      thumb: '/assets/media/showcase/C4LROTsyVNZ.jpg',
       desc: 'Authentic glass refraction, condensation droplets, brass kettle.'
     },
     {
@@ -212,7 +212,7 @@
       category: 'Hard Surface',
       tag: 'Automotive',
       url: 'https://www.instagram.com/p/C9FIGbTSd5N/',
-      thumb: 'assets/media/showcase/C9FIGbTSd5N.jpg',
+      thumb: '/assets/media/showcase/C9FIGbTSd5N.jpg',
       desc: 'Exacting automotive reproduction: clearcoat reflections, studio lighting.'
     },
     {
@@ -220,7 +220,7 @@
       category: '3D Motion',
       tag: 'Celebration',
       url: 'https://www.instagram.com/p/DVAAJk6FAx0/',
-      thumb: 'assets/media/showcase/DVAAJk6FAx0.jpg',
+      thumb: '/assets/media/showcase/DVAAJk6FAx0.jpg',
       desc: 'Illuminated crescent geometry & floating ambient golden particles.'
     }
   ];
@@ -233,7 +233,7 @@
       subtitle: 'Photoreal Renders & Scenes',
       accent: '#ff9d66',
       accentRgb: '255, 157, 102',
-      blurb: 'High-fidelity commercial 3D renderings, product showcases, realistic lighting environments, and scene building.',
+      blurb: 'Commercial 3D renders, product visualization, environment lighting, and architectural scenes.',
       skills: ['Environment Building', 'Photoreal Lighting', 'Composition & Color', 'High-Res Output']
     },
     {
@@ -260,7 +260,7 @@
       subtitle: 'Interactive Web Experiences',
       accent: '#3fb950',
       accentRgb: '63, 185, 80',
-      blurb: 'Performant web interfaces, glassmorphic UI systems, interactive canvas widgets, and responsive portfolio frontends.',
+      blurb: 'Static web interfaces, modular CSS layouts, interactive UI components, and responsive client-side applications.',
       skills: ['Vanilla JS / TypeScript', 'Performant CSS Systems', 'Canvas Graphics', 'Responsive Architecture']
     }
   ];
@@ -297,7 +297,7 @@
   const PRINCIPLES_DATA = [
     {
       title: 'Transparent Iterations',
-      desc: 'Structured revision rounds are baked into every milestone so the final artwork matches your exact vision.'
+      desc: 'Defined revision checkpoints are included at each milestone to verify layout, lighting, and deliverables before final handoff.'
     },
     {
       title: 'Clean Source Files',
@@ -439,7 +439,7 @@
 
   /* Render Single Showcase Card */
   function renderShowcaseCard(item) {
-    const thumbUrl = item.thumb.startsWith('assets/') || item.thumb.startsWith('http')
+    const thumbUrl = item.thumb.startsWith('/') || item.thumb.startsWith('assets/') || item.thumb.startsWith('http')
       ? item.thumb
       : `https://drive.google.com/thumbnail?id=${item.thumb}&sz=w600`;
     return `
@@ -724,10 +724,10 @@
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
               <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
-            <span>CLIENT ONBOARDING · COMMISSIONS & FREELANCE</span>
+            <span>COMMISSIONS · FREELANCE & INQUIRIES</span>
           </div>
-          <h2 class="hire-hero-title">LET'S BUILD TOGETHER</h2>
-          <p class="hire-hero-blurb">Open for select 3D visualization commissions, procedural asset creation, motion loops, and creative web engineering.</p>
+          <h2 class="hire-hero-title">COMMISSIONS & INQUIRIES</h2>
+          <p class="hire-hero-blurb">Available for 3D visualization, procedural Blender assets, motion graphics, and static frontend development.</p>
 
           <!-- Live Availability Status Strip (3 Distinct Badges) -->
           <div class="hire-status-strip" aria-label="Status & availability info">
@@ -765,7 +765,7 @@
         <section class="hire-section" aria-label="Selected Works Showcase">
           <div class="hire-showcase-head-row">
             <div class="hire-section-kicker">
-              <span>// VISUAL REPERTOIRE · LIVE WORKS FROM INSTAGRAM</span>
+              <span>// SELECTED WORKS · PUBLISHED SAMPLES</span>
             </div>
             <span class="hire-marquee-hint">Drag or scroll · Infinite loop · Click to open Instagram</span>
           </div>
@@ -789,7 +789,7 @@
         <!-- Section 4: Collaboration Process Roadmap -->
         <section class="hire-section" aria-label="Collaboration Process">
           <div class="hire-section-kicker">
-            <span>// HOW WE WORK TOGETHER</span>
+            <span>// COLLABORATION WORKFLOW</span>
           </div>
           <div class="hire-workflow-grid">
             ${workflowHtml}

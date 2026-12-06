@@ -120,7 +120,7 @@
       tools: [
         { name: 'Adobe Photoshop', score: 71 },
         { name: 'Adobe Illustrator', score: 73 },
-        { name: 'Affinity Suite', score: 83 },
+        { name: 'Affinity', score: 83 },
         { name: 'GIMP', score: 63 }
       ]
     },
@@ -138,7 +138,7 @@
       tools: [
         { name: 'AI Agent', score: 86 },
         { name: 'VS Code', score: 78 },
-        { name: 'Github', score: 74 }
+        { name: 'GitHub', score: 74 }
       ]
     },
     {
@@ -146,7 +146,7 @@
       accent: '#c07bff',
       tools: [
         { name: 'Linux Console', score: 81 },
-        { name: 'Qemu', score: 74 }
+        { name: 'QEMU', score: 74 }
       ]
     }
   ];
@@ -482,7 +482,7 @@
           <div class="typing-meta">
             <span>~${wpm * 5} CPM</span>
             <span>•</span>
-            <span>10-Finger Flow</span>
+            <span>10-Finger QWERTY</span>
           </div>
         </div>
 
@@ -873,6 +873,7 @@
   }
 
   let skillsDetailOpen = false;
+  let activeSkillsCategory = null;
   let activeSkillsCard = null;
   let cardOpenTime = 0;
   let isTouchInteraction = false;
@@ -957,10 +958,10 @@
               <polyline points="2 17 12 22 22 17"></polyline>
               <polyline points="2 12 12 17 22 12"></polyline>
             </svg>
-            <span>SHOWCASE · CREATIVE EXECUTION</span>
+            <span>DISCIPLINE METRICS · PRODUCTION</span>
           </div>
-          <h2 class="sd-title">HOW I CRAFT & CREATE</h2>
-          <p class="sd-blurb">Comprehensive assessment across 6 creative and technical domains, evaluated through production fidelity, creative direction, and technical execution.</p>
+          <h2 class="sd-title">CRAFT & DISCIPLINES</h2>
+          <p class="sd-blurb">Self-assessed proficiency across 6 creative and technical disciplines covering 3D rendering, procedural modeling, graphic design, media post-production, software systems, and documentation.</p>
         </div>
 
         <div class="sd-stats-cluster">
@@ -1037,10 +1038,10 @@
               <polyline points="16 18 22 12 16 6"></polyline>
               <polyline points="8 6 2 12 8 18"></polyline>
             </svg>
-            <span>SHOWCASE · DIGITAL TOOLCHAINS</span>
+            <span>SOFTWARE INVENTORY · TOOLCHAINS</span>
           </div>
-          <h2 class="sd-title">WHAT I USE TO BUILD</h2>
-          <p class="sd-blurb">Toolchain inventory covering 3D DCC software, graphics and print suites, audio/video editors, developer tools, AI workflows, and UNIX virtualization environments.</p>
+          <h2 class="sd-title">SOFTWARE & TOOLS</h2>
+          <p class="sd-blurb">Primary production software across 3D DCC pipelines, vector and raster graphics, audio/video post-production, developer tooling, AI workflows, and Linux virtualization.</p>
         </div>
 
         <div class="sd-stats-cluster">
@@ -1161,10 +1162,10 @@
               <line x1="2" y1="12" x2="22" y2="12"></line>
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
             </svg>
-            <span>SHOWCASE · LINGUISTIC FLUENCY</span>
+            <span>LANGUAGE METRICS · PROFICIENCY</span>
           </div>
-          <h2 class="sd-title">HOW I COMMUNICATE</h2>
-          <p class="sd-blurb">Communication proficiencies spanning native national language, regional heritage mother tongue, and international technical English.</p>
+          <h2 class="sd-title">LANGUAGE PROFICIENCY</h2>
+          <p class="sd-blurb">Spoken and written proficiency across Indonesian, Javanese, and technical English.</p>
         </div>
 
         <div class="sd-stats-cluster">
@@ -1199,17 +1200,23 @@
     `;
   }
 
-  function openSkillsDetail(category = 'typing') {
+  function openSkillsDetail(category = 'typing', options = {}) {
     const detailEl = document.getElementById('skills-detail');
     if (!detailEl) return;
+    const validIds = ['typing', 'craft', 'software', 'language'];
+    const targetCat = validIds.includes(category) ? category : 'typing';
+    const craftPanel = document.getElementById('sd-detail-craft');
+    if (craftPanel && !craftPanel.innerHTML.trim()) {
+      renderSkills();
+    }
     skillsDetailOpen = true;
+    activeSkillsCategory = targetCat;
 
     // Toggle specific detail sections
-    const detailIds = ['typing', 'craft', 'software', 'language'];
-    detailIds.forEach(id => {
+    validIds.forEach(id => {
       const target = document.getElementById(`sd-detail-${id}`);
       if (target) {
-        target.style.display = (id === category) ? 'flex' : 'none';
+        target.style.display = (id === targetCat) ? 'flex' : 'none';
       }
     });
 
@@ -1221,26 +1228,35 @@
     const nav = document.getElementById('site-nav');
     if (nav) nav.classList.add('nav-back-mode');
 
+    if (options.syncUrl !== false && window.RIZKYBY_ROUTER && window.RIZKYBY_ROUTER.syncSubRoute) {
+      window.RIZKYBY_ROUTER.syncSubRoute('skills', targetCat);
+    }
+
     // Start live simulator only if typing section is open
-    if (category === 'typing') {
+    if (targetCat === 'typing') {
       startSimulator();
     } else {
       stopSimulator();
     }
   }
 
-  function closeSkillsDetail() {
+  function closeSkillsDetail(options = {}) {
     if (!skillsDetailOpen) return;
     deactivateSkillsCards();
     const detailEl = document.getElementById('skills-detail');
     skillsDetailOpen = false;
+    activeSkillsCategory = null;
     document.body.classList.remove('skills-detail-open');
     if (detailEl) detailEl.setAttribute('aria-hidden', 'true');
 
-    // Restore top nav to normal mode if work detail is also not open
-    if (!document.body.classList.contains('detail-open')) {
+    // Restore top nav to normal mode if work or projects detail is also not open
+    if (!document.body.classList.contains('detail-open') && !document.body.classList.contains('projects-detail-open')) {
       const nav = document.getElementById('site-nav');
       if (nav) nav.classList.remove('nav-back-mode');
+    }
+
+    if (options.syncUrl !== false && window.RIZKYBY_ROUTER && window.RIZKYBY_ROUTER.syncSubRoute) {
+      window.RIZKYBY_ROUTER.syncSubRoute('skills', null);
     }
 
     // Stop live simulator
@@ -1464,7 +1480,8 @@
     render: renderSkills,
     openDetail: openSkillsDetail,
     closeDetail: closeSkillsDetail,
-    isDetailOpen: () => skillsDetailOpen
+    isDetailOpen: () => skillsDetailOpen,
+    getActiveCategory: () => activeSkillsCategory
   };
 
   if (document.readyState === 'loading') {

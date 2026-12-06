@@ -19,10 +19,18 @@
   let stars = [];
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Version & dynamic host awareness (GitLab Pages primary / GitHub Pages mirror)
+  const SITE_VERSION = 'v2.0';
+  window.RIZKYBY_VERSION = SITE_VERSION;
+  const ACTIVE_HOST = (window.location.hostname && window.location.hostname.toLowerCase().includes('github.io'))
+    ? 'rizkybayuu.github.io'
+    : 'rizkybayuu.gitlab.io';
+  document.title = `${ACTIVE_HOST} · ${SITE_VERSION}`;
+
   // Content definitions
   const WELCOME_STR = 'welcome to';
   const TITLES = [
-    'rizkybayuu.github.io',
+    ACTIVE_HOST,
     '3d visualization',
     'motion & vfx',
     'procedural design',
@@ -33,11 +41,11 @@
     'linux & systems'
   ];
   const SUBTITLES = [
-    'portfolio & digital playground',
+    '3d graphics & systems portfolio',
     'photoreal scenes & lighting',
     'kinetic animation & physics',
     'geometry nodes & shaders',
-    'cozy miniature room studies',
+    'miniature interior scenes',
     'vanilla code & interactive ui',
     'editorial layout & dither art',
     'synthwave tracks & visual pacing',
@@ -46,6 +54,8 @@
 
   let titleIndex = 0;
   let mouseTrackingActive = false;
+  let sunsetTriggered = false;
+  let heroCycleStarted = false;
 
   /* --------------------------------------------------------------------------
      1. Mouse Tracking with Damped Interpolation (Mixing Position Lag)
@@ -61,7 +71,8 @@
   }, { passive: true });
 
   function updateMousePhysics() {
-    if (mouseTrackingActive) {
+    const pauseBackdrop = document.hidden || document.body.classList.contains('projects-detail-immersive');
+    if (mouseTrackingActive && !pauseBackdrop) {
       // Smooth 50% mixing step / lerp inertia
       currentX += (targetX - currentX) * 0.055;
       currentY += (targetY - currentY) * 0.055;
@@ -144,6 +155,8 @@
 
   // Step 2: Transition background to sunset & activate mouse tracking
   function triggerSunset() {
+    if (sunsetTriggered) return;
+    sunsetTriggered = true;
     bgSunset.classList.add('active');
     mouseTrackingActive = true;
     if (bgMeteors) {
@@ -156,36 +169,71 @@
     }
   }
 
+  function ensureHeroStarted() {
+    if (heroCycleStarted) return;
+    heroCycleStarted = true;
+    if (textWelcome && !textWelcome.textContent) {
+      textWelcome.textContent = WELCOME_STR;
+    }
+    if (caretWelcome) {
+      caretWelcome.style.display = 'none';
+    }
+    runTitleCycle();
+  }
+
   function spawnMeteors() {
     if (!bgMeteors) return;
 
-    function spawn() {
+    function spawn(forcedSource) {
       if (!bgMeteors.classList.contains('active')) return;
+      const nextDelay = 1600 + Math.random() * 1300;
+      if (document.hidden || document.body.classList.contains('projects-detail-immersive')) {
+        setTimeout(() => spawn(), nextDelay);
+        return;
+      }
 
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
       const meteor = document.createElement('div');
       meteor.className = 'meteor';
 
-      const x = Math.random() * (window.innerWidth + 200) - 100;
-      meteor.style.left = `${x}px`;
+      const topWeight = vw / (vw + vh * 0.9);
+      const fromRight = forcedSource === 'right'
+        ? true
+        : forcedSource === 'top'
+          ? false
+          : Math.random() >= topWeight;
+
+      if (fromRight) {
+        meteor.dataset.source = 'right';
+        meteor.style.left = `${(vw + 90 + Math.random() * 80).toFixed(0)}px`;
+        meteor.style.top = `${(-40 + Math.random() * (vh * 0.78)).toFixed(0)}px`;
+      } else {
+        meteor.dataset.source = 'top';
+        meteor.style.left = `${(40 + Math.random() * (vw + 120)).toFixed(0)}px`;
+        meteor.style.top = '-160px';
+      }
+
+      const dist = Math.round(Math.max(vw, vh) + 460);
+      meteor.style.setProperty('--meteor-dist', `${dist}px`);
 
       const duration = 3.5 + Math.random() * 1.5;
-      meteor.style.animationDuration = `${duration}s`;
+      meteor.style.animationDuration = `${duration.toFixed(2)}s`;
 
       const length = 120 + Math.random() * 90;
-      meteor.style.height = `${length}px`;
+      meteor.style.height = `${length.toFixed(0)}px`;
 
       bgMeteors.appendChild(meteor);
 
       setTimeout(() => {
         meteor.remove();
-      }, duration * 1000 + 100);
+      }, duration * 1000 + 150);
 
-      const nextDelay = 1800 + Math.random() * 1400;
-      setTimeout(spawn, nextDelay);
+      setTimeout(() => spawn(), nextDelay);
     }
 
-    spawn();
-    setTimeout(spawn, 600);
+    spawn('top');
+    setTimeout(() => spawn('right'), 650);
   }
 
   function spawnStars() {
@@ -289,7 +337,7 @@
      -------------------------------------------------------------------------- */
   const WORKS_DATA = [];
 
-  /* View Navigation State */
+  /* View Navigation State & Path Router */
   let currentView = 'hero';
   let activeCategory = 'All';
   let currentPage = 1;
@@ -299,22 +347,211 @@
     hero: document.getElementById('hero-view'),
     work: document.getElementById('work-view'),
     skills: document.getElementById('skills-view'),
+    projects: document.getElementById('projects-view'),
     connect: document.getElementById('connect-view'),
-    hire: document.getElementById('hire-view')
+    hire: document.getElementById('hire-view'),
+    support: document.getElementById('support-view')
   };
 
-  let isTransitioning = false;
+  const VIEW_TO_PATH = {
+    hero: '/',
+    work: '/works',
+    skills: '/skills',
+    projects: '/projects',
+    connect: '/connect',
+    hire: '/hire',
+    support: '/support'
+  };
 
-  function switchView(viewName) {
-    if (!views[viewName] || isTransitioning) return;
-    if (viewName === currentView) return;
+  const PROJECT_SLUG_FALLBACK = {
+    zucompleluxe: 'ZuCompleluxe',
+    zupather: 'ZuPather'
+  };
 
-    isTransitioning = true;
-    const oldView = views[currentView];
-    const newView = views[viewName];
-    currentView = viewName;
+  const SKILL_SUB_TITLES = {
+    typing: 'Touch Typing',
+    craft: 'Craft & Disciplines',
+    software: 'Software & Tools',
+    language: 'Language Proficiency'
+  };
 
-    // Update nav links active indicator
+  let transitionTimer = null;
+  let openWorkDetailFn = null;
+  let closeWorkDetailFn = null;
+  let isWorkDetailOpenFn = () => false;
+  let relayoutConstellationFn = null;
+
+  function resolveProjectSlug(segment) {
+    if (!segment) return null;
+    if (window.RIZKYBY_PROJECTS && typeof window.RIZKYBY_PROJECTS.resolveSlug === 'function') {
+      return window.RIZKYBY_PROJECTS.resolveSlug(segment);
+    }
+    const norm = String(segment).trim().toLowerCase();
+    return PROJECT_SLUG_FALLBACK[norm] || null;
+  }
+
+  function resolveWorkCategoryId(segment) {
+    const cats = (window.RIZKYBY_CATALOG && window.RIZKYBY_CATALOG.categories) || {};
+    if (!segment) return null;
+    const norm = String(segment).trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(cats, norm)) {
+      return norm;
+    }
+    for (const id of Object.keys(cats)) {
+      const c = cats[id];
+      if (c && c.slug && c.slug.toLowerCase() === norm) {
+        return id;
+      }
+    }
+    return null;
+  }
+
+  function getWorkCategorySlug(id) {
+    const cats = (window.RIZKYBY_CATALOG && window.RIZKYBY_CATALOG.categories) || {};
+    const c = cats[id];
+    return (c && c.slug) ? c.slug : String(id);
+  }
+
+  function resolveProjectSection(seg) {
+    if (!seg) return null;
+    const key = String(seg).toLowerCase();
+    if (key === 'overview') return 'overview';
+    if (key === 'download' || key === 'downloads') return 'downloads';
+    return null;
+  }
+
+  function parseRoute(pathname, hash) {
+    const rawPath = (pathname || '/').replace(/\/+$/, '') || '/';
+    const segments = rawPath.split('/').filter(Boolean).map(s => s.toLowerCase());
+
+    if (segments.length === 0 || (segments.length === 1 && (segments[0] === 'index.html' || segments[0] === 'home'))) {
+      const rawHash = (hash || '').replace(/^#\/?/, '').trim();
+      if (rawHash) {
+        const hashParts = rawHash.split('/').filter(Boolean).map(s => s.toLowerCase());
+        if (hashParts.length > 0) {
+          return parseRoute('/' + hashParts.join('/'), '');
+        }
+      }
+      return { view: 'hero', sub: null, canonical: '/' };
+    }
+
+    const head = segments[0];
+    const subSeg = segments[1] || null;
+    const thirdSeg = segments[2] || null;
+
+    if (head === 'works' || head === 'work') {
+      if (subSeg) {
+        const catId = resolveWorkCategoryId(subSeg);
+        if (catId) {
+          return { view: 'work', sub: catId, canonical: '/works/' + getWorkCategorySlug(catId) };
+        }
+      }
+      return { view: 'work', sub: null, canonical: '/works' };
+    }
+
+    if (head === 'skills' || head === 'skill') {
+      if (subSeg && Object.prototype.hasOwnProperty.call(SKILL_SUB_TITLES, subSeg)) {
+        return { view: 'skills', sub: subSeg, canonical: '/skills/' + subSeg };
+      }
+      return { view: 'skills', sub: null, canonical: '/skills' };
+    }
+
+    if (head === 'projects' || head === 'project') {
+      if (subSeg) {
+        const projSlug = resolveProjectSlug(subSeg);
+        if (projSlug) {
+          const section = resolveProjectSection(thirdSeg);
+          const canonical = section ? `/projects/${projSlug}/${section}` : `/projects/${projSlug}`;
+          return { view: 'projects', sub: projSlug, section, canonical };
+        }
+      }
+      return { view: 'projects', sub: null, section: null, canonical: '/projects' };
+    }
+
+    if (head === 'connect') {
+      return { view: 'connect', sub: null, canonical: '/connect' };
+    }
+
+    if (head === 'hire' || head === 'hire-me') {
+      return { view: 'hire', sub: null, canonical: '/hire' };
+    }
+
+    if (head === 'support' || head === 'donate') {
+      return { view: 'support', sub: null, canonical: '/support' };
+    }
+
+    return { view: 'hero', sub: null, canonical: '/' };
+  }
+
+  function syncBrowserUrl(path, mode = 'push') {
+    if (window.location.protocol === 'file:' || !window.history || typeof window.history.pushState !== 'function') {
+      return;
+    }
+    const targetPath = path || '/';
+    const current = window.location.pathname + window.location.hash;
+    if (current === targetPath) return;
+    try {
+      if (mode === 'replace') {
+        window.history.replaceState(null, '', targetPath);
+      } else {
+        window.history.pushState(null, '', targetPath);
+      }
+    } catch (_) {}
+  }
+
+  function updateDocumentTitle(view, sub, section) {
+    if (view === 'work') {
+      if (sub) {
+        const cats = (window.RIZKYBY_CATALOG && window.RIZKYBY_CATALOG.categories) || {};
+        const cat = cats[sub];
+        if (cat && cat.title) {
+          document.title = `${cat.title} · Works · ${ACTIVE_HOST}`;
+          return;
+        }
+      }
+      document.title = `Works · ${ACTIVE_HOST}`;
+      return;
+    }
+    if (view === 'skills') {
+      if (sub && SKILL_SUB_TITLES[sub]) {
+        document.title = `${SKILL_SUB_TITLES[sub]} · Skills · ${ACTIVE_HOST}`;
+        return;
+      }
+      document.title = `Skills · ${ACTIVE_HOST}`;
+      return;
+    }
+    if (view === 'projects') {
+      if (sub) {
+        if (section === 'overview') {
+          document.title = `Overview · ${sub} · Projects · ${ACTIVE_HOST}`;
+          return;
+        }
+        if (section === 'downloads') {
+          document.title = `Downloads · ${sub} · Projects · ${ACTIVE_HOST}`;
+          return;
+        }
+        document.title = `${sub} · Projects · ${ACTIVE_HOST}`;
+        return;
+      }
+      document.title = `Projects · ${ACTIVE_HOST}`;
+      return;
+    }
+    if (view === 'connect') {
+      document.title = `Connect · ${ACTIVE_HOST}`;
+      return;
+    }
+    if (view === 'hire') {
+      document.title = `Hire Me · ${ACTIVE_HOST}`;
+      return;
+    }
+    if (view === 'support') {
+      document.title = `Support · ${ACTIVE_HOST}`;
+      return;
+    }
+    document.title = `${ACTIVE_HOST} · ${SITE_VERSION}`;
+  }
+
+  function updateNavActive(viewName) {
     document.querySelectorAll('.nav-link').forEach(link => {
       if (link.getAttribute('data-nav') === viewName) {
         link.classList.add('active');
@@ -322,8 +559,71 @@
         link.classList.remove('active');
       }
     });
+  }
 
-    if (viewName === 'work') {
+  window.RIZKYBY_ROUTER = {
+    parseRoute,
+    navigateToView(viewName) {
+      if (views[viewName]) {
+        switchView(viewName);
+      }
+    },
+    syncSubRoute(view, sub, options = {}) {
+      if (view === 'skills') {
+        const path = sub && SKILL_SUB_TITLES[sub] ? `/skills/${sub}` : '/skills';
+        syncBrowserUrl(path, 'push');
+        updateDocumentTitle('skills', sub || null);
+      } else if (view === 'projects') {
+        const canonical = sub ? resolveProjectSlug(sub) : null;
+        const section = canonical && options && options.section ? resolveProjectSection(options.section) : null;
+        const path = canonical
+          ? (section ? `/projects/${canonical}/${section}` : `/projects/${canonical}`)
+          : '/projects';
+        const mode = (options && options.replace) ? 'replace' : 'push';
+        syncBrowserUrl(path, mode);
+        updateDocumentTitle('projects', canonical, section);
+      } else if (view === 'work') {
+        const path = sub ? `/works/${getWorkCategorySlug(sub)}` : '/works';
+        syncBrowserUrl(path, 'push');
+        updateDocumentTitle('work', sub || null);
+      }
+    }
+  };
+
+  function switchView(viewName, options = {}) {
+    if (!views[viewName]) return;
+
+    const targetPath = VIEW_TO_PATH[viewName] || '/';
+    if (viewName === currentView) {
+      updateNavActive(viewName);
+      if (options.syncUrl !== false) {
+        syncBrowserUrl(targetPath, options.replace ? 'replace' : 'push');
+      }
+      updateDocumentTitle(viewName, null);
+      return;
+    }
+
+    if (transitionTimer) {
+      clearTimeout(transitionTimer);
+      transitionTimer = null;
+      Object.values(views).forEach(v => {
+        if (v) v.classList.remove('leaving');
+      });
+    }
+
+    const oldView = views[currentView];
+    const newView = views[viewName];
+    currentView = viewName;
+
+    updateNavActive(viewName);
+    if (options.syncUrl !== false) {
+      syncBrowserUrl(targetPath, options.replace ? 'replace' : 'push');
+    }
+    updateDocumentTitle(viewName, null);
+
+    if (viewName === 'hero') {
+      ensureHeroStarted();
+    } else if (viewName === 'work') {
       renderWorkView();
     }
 
@@ -332,15 +632,82 @@
       oldView.classList.add('leaving');
     }
 
-    setTimeout(() => {
+    transitionTimer = setTimeout(() => {
+      transitionTimer = null;
       if (oldView) {
         oldView.classList.remove('leaving');
       }
-      if (newView) {
+      if (newView && currentView === viewName) {
         newView.classList.add('active');
+        if (viewName === 'work' && relayoutConstellationFn) {
+          relayoutConstellationFn();
+        }
       }
-      isTransitioning = false;
     }, 320);
+  }
+
+  function applyRouteFromLocation(options = {}) {
+    const route = parseRoute(window.location.pathname, window.location.hash);
+    if (route.view !== currentView) {
+      switchView(route.view, { syncUrl: false });
+    } else {
+      updateNavActive(route.view);
+    }
+
+    if (route.view === 'work') {
+      if (window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.closeDetail) {
+        window.RIZKYBY_SKILLS.closeDetail({ syncUrl: false });
+      }
+      if (window.RIZKYBY_PROJECTS && window.RIZKYBY_PROJECTS.closeDetail) {
+        window.RIZKYBY_PROJECTS.closeDetail({ syncUrl: false });
+      }
+      if (route.sub && openWorkDetailFn) {
+        openWorkDetailFn(route.sub, { syncUrl: false });
+      } else if (closeWorkDetailFn) {
+        closeWorkDetailFn({ syncUrl: false });
+      }
+    } else if (route.view === 'skills') {
+      if (closeWorkDetailFn) {
+        closeWorkDetailFn({ syncUrl: false });
+      }
+      if (window.RIZKYBY_PROJECTS && window.RIZKYBY_PROJECTS.closeDetail) {
+        window.RIZKYBY_PROJECTS.closeDetail({ syncUrl: false });
+      }
+      if (window.RIZKYBY_SKILLS) {
+        if (route.sub && window.RIZKYBY_SKILLS.openDetail) {
+          window.RIZKYBY_SKILLS.openDetail(route.sub, { syncUrl: false });
+        } else if (window.RIZKYBY_SKILLS.closeDetail) {
+          window.RIZKYBY_SKILLS.closeDetail({ syncUrl: false });
+        }
+      }
+    } else if (route.view === 'projects') {
+      if (closeWorkDetailFn) {
+        closeWorkDetailFn({ syncUrl: false });
+      }
+      if (window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.closeDetail) {
+        window.RIZKYBY_SKILLS.closeDetail({ syncUrl: false });
+      }
+      if (window.RIZKYBY_PROJECTS) {
+        if (route.sub && window.RIZKYBY_PROJECTS.openDetail) {
+          window.RIZKYBY_PROJECTS.openDetail(route.sub, { syncUrl: false, section: route.section || null });
+        } else if (window.RIZKYBY_PROJECTS.closeDetail) {
+          window.RIZKYBY_PROJECTS.closeDetail({ syncUrl: false });
+        }
+      }
+    } else {
+      if (closeWorkDetailFn) closeWorkDetailFn({ syncUrl: false });
+      if (window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.closeDetail) {
+        window.RIZKYBY_SKILLS.closeDetail({ syncUrl: false });
+      }
+      if (window.RIZKYBY_PROJECTS && window.RIZKYBY_PROJECTS.closeDetail) {
+        window.RIZKYBY_PROJECTS.closeDetail({ syncUrl: false });
+      }
+    }
+
+    if (options.syncUrl) {
+      syncBrowserUrl(route.canonical, 'replace');
+    }
+    updateDocumentTitle(route.view, route.sub);
   }
 
   function getFilteredWorks() {
@@ -442,13 +809,35 @@
   }
 
   function initRouter() {
-    // Nav bar links
+    // Nav bar links (allow Ctrl/Cmd/middle-click to open route URL in a new tab)
     document.querySelectorAll('.nav-link').forEach(link => {
       link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+          return;
+        }
         e.preventDefault();
         const target = link.getAttribute('data-nav');
+        const wasWorkDetail = isWorkDetailOpenFn();
+        const wasSkillsDetail = Boolean(window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.isDetailOpen && window.RIZKYBY_SKILLS.isDetailOpen());
+        const wasProjectsDetail = Boolean(window.RIZKYBY_PROJECTS && window.RIZKYBY_PROJECTS.isDetailOpen && window.RIZKYBY_PROJECTS.isDetailOpen());
+
+        if (wasWorkDetail && closeWorkDetailFn) {
+          closeWorkDetailFn({ syncUrl: false });
+        }
+        if (wasSkillsDetail && window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.closeDetail) {
+          window.RIZKYBY_SKILLS.closeDetail({ syncUrl: false });
+        }
+        if (wasProjectsDetail && window.RIZKYBY_PROJECTS && window.RIZKYBY_PROJECTS.closeDetail) {
+          window.RIZKYBY_PROJECTS.closeDetail({ syncUrl: false });
+        }
+
         if (target === currentView && currentView !== 'hero') {
-          switchView('hero');
+          if (wasWorkDetail || wasSkillsDetail || wasProjectsDetail) {
+            syncBrowserUrl(VIEW_TO_PATH[target] || '/', 'push');
+            updateDocumentTitle(target, null);
+          } else {
+            switchView('hero');
+          }
         } else {
           switchView(target);
         }
@@ -463,6 +852,11 @@
 
     document.querySelectorAll('.view-back-btn').forEach(btn => {
       btn.addEventListener('click', () => switchView('hero'));
+    });
+
+    // Browser history back/forward support
+    window.addEventListener('popstate', () => {
+      applyRouteFromLocation({ syncUrl: false });
     });
 
     // Pagination buttons
@@ -488,9 +882,28 @@
       });
     }
 
-    // Keyboard navigation
+    // Keyboard navigation (consolidated Escape handling: detail panel -> section -> hero)
     window.addEventListener('keydown', (e) => {
-      if (currentView === 'work') {
+      if (e.key === 'Escape') {
+        if (isWorkDetailOpenFn()) {
+          if (closeWorkDetailFn) closeWorkDetailFn();
+          return;
+        }
+        if (window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.isDetailOpen && window.RIZKYBY_SKILLS.isDetailOpen()) {
+          if (window.RIZKYBY_SKILLS.closeDetail) window.RIZKYBY_SKILLS.closeDetail();
+          return;
+        }
+        if (window.RIZKYBY_PROJECTS && window.RIZKYBY_PROJECTS.isDetailOpen && window.RIZKYBY_PROJECTS.isDetailOpen()) {
+          if (window.RIZKYBY_PROJECTS.closeDetail) window.RIZKYBY_PROJECTS.closeDetail();
+          return;
+        }
+        if (currentView !== 'hero') {
+          switchView('hero');
+        }
+        return;
+      }
+
+      if (currentView === 'work' && !isWorkDetailOpenFn()) {
         if (e.key === 'ArrowLeft') {
           if (currentPage > 1) {
             currentPage--;
@@ -503,11 +916,7 @@
             currentPage++;
             renderWorkView();
           }
-        } else if (e.key === 'Escape') {
-          switchView('hero');
         }
-      } else if (currentView !== 'hero' && e.key === 'Escape') {
-        switchView('hero');
       }
     });
   }
@@ -518,9 +927,9 @@
   const NODE_DESCRIPTIONS = {
     1: 'Animated 3D scenes blending typography, objects, and dynamic camera motion.',
     2: 'Photorealistic renders exploring light, materials, and architectural mood.',
-    3: 'Cozy isometric dioramas and miniature room studies.',
-    4: 'Dreamlike 3D scenes with impossible geometry and emotive color.',
-    5: 'Cosmic simulations of planets, nebulae, and orbital dynamics.',
+    3: 'Isometric dioramas and miniature interior scenes.',
+    4: 'Surreal 3D scenes exploring non-standard geometry and stylized lighting.',
+    5: 'Astronomical renders of planets, nebulae, and gravitational lensing.',
     6: 'Physics-driven simulations: destruction, debris, and mechanical FX.',
     7: 'Node-based generators and parametric structures built in Blender.',
     8: 'Original compositions, sound design, and vocal engineering.',
@@ -1304,12 +1713,17 @@
         const chip = el('button', 'wd-chip', cat.title);
         chip.type = 'button';
         chip.dataset.id = id;
-        chip.addEventListener('click', () => { if (id !== detailId) renderDetail(id); });
+        chip.addEventListener('click', () => {
+          if (id !== detailId && renderDetail(id)) {
+            syncBrowserUrl('/works/' + getWorkCategorySlug(id), 'push');
+            updateDocumentTitle('work', id);
+          }
+        });
         detailChips.appendChild(chip);
       });
     }
 
-    function openDetail(id) {
+    function openDetail(id, options = {}) {
       if (!detailEl || !renderDetail(id)) return;
       closeNode();                       // the star settles back as it fades out
       document.body.classList.add('detail-open');
@@ -1318,43 +1732,44 @@
       // Swap nav: hide 4 links, show centered back button
       const nav = document.getElementById('site-nav');
       if (nav) nav.classList.add('nav-back-mode');
+      if (options.syncUrl !== false) {
+        syncBrowserUrl('/works/' + getWorkCategorySlug(id), 'push');
+        updateDocumentTitle('work', id);
+      }
     }
 
-    function closeDetail() {
+    function closeDetail(options = {}) {
       if (!detailEl || !detailOpen) return;
       detailOpen = false;
+      detailId = null;
       document.body.classList.remove('detail-open');
       detailEl.setAttribute('aria-hidden', 'true');
-      // Restore nav: show 4 links, hide back button
-      const nav = document.getElementById('site-nav');
-      if (nav) nav.classList.remove('nav-back-mode');
+      // Restore nav: show 5 links, hide back button
+      if (!document.body.classList.contains('skills-detail-open') && !document.body.classList.contains('projects-detail-open')) {
+        const nav = document.getElementById('site-nav');
+        if (nav) nav.classList.remove('nav-back-mode');
+      }
+      if (options.syncUrl !== false) {
+        syncBrowserUrl('/works', 'push');
+        updateDocumentTitle('work', null);
+      }
       // Drop the markup once it is out of sight so no player lingers in memory.
       window.setTimeout(() => { if (!detailOpen) detailBody.replaceChildren(); }, 360);
     }
 
-    if (detailBack) detailBack.addEventListener('click', closeDetail);
+    openWorkDetailFn = openDetail;
+    closeWorkDetailFn = closeDetail;
+    isWorkDetailOpenFn = () => detailOpen;
+
+    if (detailBack) detailBack.addEventListener('click', () => closeDetail());
     const navBackBtn = document.getElementById('nav-back');
     if (navBackBtn) navBackBtn.addEventListener('click', () => {
-      closeDetail();
-      if (window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.closeDetail) {
+      if (detailOpen) closeDetail();
+      if (window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.isDetailOpen && window.RIZKYBY_SKILLS.isDetailOpen()) {
         window.RIZKYBY_SKILLS.closeDetail();
       }
-    });
-    document.querySelectorAll('.nav-link').forEach(link => {
-      // "Work" returns to the constellation, any other view takes it along.
-      link.addEventListener('click', () => {
-        closeDetail();
-        if (window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.closeDetail) {
-          window.RIZKYBY_SKILLS.closeDetail();
-        }
-      });
-    });
-    window.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        if (detailOpen) closeDetail();
-        if (window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.closeDetail) {
-          window.RIZKYBY_SKILLS.closeDetail();
-        }
+      if (window.RIZKYBY_PROJECTS && window.RIZKYBY_PROJECTS.isDetailOpen && window.RIZKYBY_PROJECTS.isDetailOpen()) {
+        window.RIZKYBY_PROJECTS.closeDetail();
       }
     });
     buildChips();
@@ -1535,6 +1950,7 @@
         if (activeNode) layout(activeNode);
       });
     }
+    relayoutConstellationFn = relayout;
     window.addEventListener('resize', relayout);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
     if (window.ResizeObserver) new ResizeObserver(relayout).observe(map);
@@ -1547,21 +1963,66 @@
   window.addEventListener('DOMContentLoaded', () => {
     initRouter();
     initConstellation();
-    setTimeout(() => {
-      typeWelcome(() => {
-        // Reveal nav bar smoothly
-        const siteNav = document.getElementById('site-nav');
-        if (siteNav) {
-          siteNav.classList.remove('nav-bar-hidden');
-          siteNav.classList.add('nav-bar-visible');
+
+    const initial = parseRoute(window.location.pathname, window.location.hash);
+    syncBrowserUrl(initial.canonical, 'replace');
+    updateDocumentTitle(initial.view, initial.sub, initial.section || null);
+
+    if (initial.view === 'hero') {
+      document.documentElement.classList.remove('route-direct');
+      setTimeout(() => {
+        typeWelcome(() => {
+          // Reveal nav bar smoothly
+          const siteNav = document.getElementById('site-nav');
+          if (siteNav) {
+            siteNav.classList.remove('nav-bar-hidden');
+            siteNav.classList.add('nav-bar-visible');
+          }
+
+          // Trigger sunset gradient background
+          triggerSunset();
+
+          // Start title cycle after short pause
+          setTimeout(() => {
+            heroCycleStarted = true;
+            runTitleCycle();
+          }, 450);
+        });
+      }, 350);
+    } else {
+      if (views.hero) {
+        views.hero.classList.remove('active');
+      }
+      currentView = initial.view;
+      updateNavActive(initial.view);
+
+      const siteNav = document.getElementById('site-nav');
+      if (siteNav) {
+        siteNav.classList.remove('nav-bar-hidden');
+        siteNav.classList.add('nav-bar-visible');
+      }
+
+      triggerSunset();
+
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('route-direct');
+        const targetView = views[initial.view];
+        if (targetView) {
+          targetView.classList.add('active');
         }
 
-        // Trigger sunset gradient background
-        triggerSunset();
-
-        // Start title cycle after short pause
-        setTimeout(runTitleCycle, 450);
+        if (initial.view === 'work') {
+          renderWorkView();
+          if (relayoutConstellationFn) relayoutConstellationFn();
+          if (initial.sub && openWorkDetailFn) {
+            openWorkDetailFn(initial.sub, { syncUrl: false });
+          }
+        } else if (initial.view === 'skills' && initial.sub && window.RIZKYBY_SKILLS && window.RIZKYBY_SKILLS.openDetail) {
+          window.RIZKYBY_SKILLS.openDetail(initial.sub, { syncUrl: false });
+        } else if (initial.view === 'projects' && initial.sub && window.RIZKYBY_PROJECTS && window.RIZKYBY_PROJECTS.openDetail) {
+          window.RIZKYBY_PROJECTS.openDetail(initial.sub, { syncUrl: false, section: initial.section || null, instantSection: true });
+        }
       });
-    }, 350);
+    }
   });
 })();
