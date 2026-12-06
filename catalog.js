@@ -244,13 +244,13 @@ window.RIZKYBY_CATALOG = {
             { p: 'drive', e: '1tZsysFylBdMKOyrKoqfTy20uG35vbshA', u: 'https://drive.google.com/file/d/1tZsysFylBdMKOyrKoqfTy20uG35vbshA/view' }
           ],
           d: 'Hands-on deployment across VM hypervisors, retro Windows environments and bare-metal Void Linux.' },
-        { t: _ACTIVE_SITE_HOST, p: 'web', tag: 'v2.0 · This site',
+        { t: _ACTIVE_SITE_HOST, p: 'web', tag: 'v2.0.0.1 · This site',
           u: `https://${_ACTIVE_SITE_HOST}/`,
           alt: {
             label: _ACTIVE_SITE_HOST.includes('gitlab') ? 'GitHub Pages' : 'GitLab Pages',
             u: _ACTIVE_SITE_HOST.includes('gitlab') ? 'https://rizkybayuu.github.io/' : 'https://rizkybayuu.gitlab.io/'
           },
-          d: 'Static portfolio (v2.0): vanilla HTML, CSS, and JavaScript with client-side path routing and zero frameworks.' }
+          d: 'Static portfolio (v2.0.0.1): vanilla HTML, CSS, and JavaScript with client-side path routing and zero frameworks.' }
       ]
     },
     '10': {

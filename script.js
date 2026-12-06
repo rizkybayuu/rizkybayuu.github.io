@@ -20,7 +20,7 @@
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Version & dynamic host awareness (GitLab Pages primary / GitHub Pages mirror)
-  const SITE_VERSION = 'v2.0';
+  const SITE_VERSION = 'v2.0.0.1';
   window.RIZKYBY_VERSION = SITE_VERSION;
   const ACTIVE_HOST = (window.location.hostname && window.location.hostname.toLowerCase().includes('github.io'))
     ? 'rizkybayuu.github.io'

@@ -289,7 +289,10 @@
   }
 
   function buildZuPatherCatalog() {
-    const dualGlGh = [
+    const dualGlGhStd = [
+      ['v0.6.1.1', '2026-12-06']
+    ];
+    const dualGlGhLegacy = [
       ['v0.6.1', '2026-12-05'],
       ['v0.6', '2026-12-05']
     ];
@@ -323,7 +326,27 @@
 
     const list = [];
 
-    dualGlGh.forEach(([tag, date]) => {
+    dualGlGhStd.forEach(([tag, date]) => {
+      const encodedProject = encodeURIComponent('rizkybayuu/ZuPather');
+      const glBase = `https://gitlab.com/api/v4/projects/${encodedProject}/packages/generic/ZuPather/${tag}`;
+      const ghBase = `https://github.com/rizkybayuu/ZuPather/releases/download/${tag}`;
+      const assets = createEmptyAssets();
+      assets.windows.gitlab = { label: '.zip', url: `${glBase}/ZuPather-${tag}-windows-x86-32bit.zip` };
+      assets.windows.github = { label: '.zip', url: `${ghBase}/ZuPather-${tag}-windows-x86-32bit.zip` };
+      assets.linux.gitlab = { label: '.tar.gz', url: `${glBase}/ZuPather-${tag}-linux-x86_64-64bit.tar.gz` };
+      assets.linux.github = { label: '.tar.gz', url: `${ghBase}/ZuPather-${tag}-linux-x86_64-64bit.tar.gz` };
+      list.push({
+        tag,
+        date,
+        releaseUrls: {
+          gitlab: `https://gitlab.com/rizkybayuu/ZuPather/-/releases/${tag}`,
+          github: `https://github.com/rizkybayuu/ZuPather/releases/tag/${tag}`
+        },
+        assets
+      });
+    });
+
+    dualGlGhLegacy.forEach(([tag, date]) => {
       const assets = createEmptyAssets();
       assets.windows.gitlab = { label: '.zip', url: `https://gitlab.com/rizkybayuu/ZuPather/-/releases/${tag}/downloads/ZuPather-${tag}-windows.zip` };
       assets.windows.github = { label: '.zip', url: `https://github.com/rizkybayuu/ZuPather/releases/download/${tag}/ZuPather-${tag}-windows.zip` };

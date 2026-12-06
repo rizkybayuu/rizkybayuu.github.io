@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.0.1] - 2026-12-06
+
+### Added
+- **ZuPather `v0.6.1.1` Release Entry (`projects.js`)**:
+  - Prepended `ZuPather v0.6.1.1` (`2026-12-06`) to the `ZuPather` Release Archive & Downloads table (`buildZuPatherCatalog`) with dual GitLab and GitHub release note links plus standardized `ZuPather-v0.6.1.1-windows-x86-32bit.zip` (Windows) and `ZuPather-v0.6.1.1-linux-x86_64-64bit.tar.gz` (Linux) package links.
+
+### Changed
+- **Hotfix Version Synchronization (`index.html`, `script.js`, `catalog.js`, `style.css`, `404.html`, route stubs, `README.md`, `CHANGELOG.md`)**:
+  - Bumped all visible version markers, metadata tags, page titles, static directory entrypoints, and asset cache-busting query strings from `v2.0` to `v2.0.0.1` across both GitLab Pages and GitHub Pages builds.
+
+---
+
 ## [2.0] - 2026-12-06
 
 ### Added

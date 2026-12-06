@@ -1,6 +1,6 @@
-# rizkybayuu.gitlab.io / rizkybayuu.github.io (v2.0)
+# rizkybayuu.gitlab.io / rizkybayuu.github.io (v2.0.0.1)
 
-> **Version:** 2.0  
+> **Version:** 2.0.0.1  
 > **Architecture:** Frameworkless Static SPA (Vanilla HTML5, CSS3, ES6+ JavaScript) with Path-Based Routing  
 > **Primary Live Deployment (GitLab Pages):** [https://rizkybayuu.gitlab.io/](https://rizkybayuu.gitlab.io/)  
 > **Mirror Live Deployment (GitHub Pages):** [https://rizkybayuu.github.io/](https://rizkybayuu.github.io/)  
@@ -65,7 +65,7 @@ Starting in **v2.0**, every primary section and detail view resolves to a clean,
 
 ## Tech Stack & Deployment
 
-- **Markup**: Semantic HTML5 (`v2.0` metadata tag, dark color scheme)
+- **Markup**: Semantic HTML5 (`v2.0.0.1` metadata tag, dark color scheme)
 - **Styles**: Vanilla CSS3 (unconstrained linear `rem` scaling without `clamp()`, CSS Grid/Flexbox, custom properties)
 - **Logic**: Modular Vanilla JavaScript ES6+ (`catalog.js`, `skills.js`, `project-showcase.js`, `projects.js`, `connect.js`, `hire.js`, `support.js`, `script.js`)
 - **Fonts**: Atkinson Hyperlegible & JetBrains Mono
