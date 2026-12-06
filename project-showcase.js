@@ -220,14 +220,14 @@
       {
         kicker: 'EXTRAVAR · when="..."',
         title: 'Map Variants & Layer Compositing',
-        src: '/assets/projects/zupather/showcase/map_variants.mp4',
+        src: '/assets/projects/zupather/showcase/map_variants.mp4?v=2',
         poster: '/assets/projects/zupather/showcase/map_variants.jpg',
         desc: 'Authors and previews conditional when="..." level variants (day, sunset, night, storm) with numbered Alt+1..9 / Alt+0 shortcuts, BgAlpha masking, streaming animated WebP playback, and live 33 Affinity blend modes.'
       },
       {
         kicker: 'CURV · ZPV1',
         title: 'Zuma Curve Editor (Deluxe & Revenge)',
-        src: '/assets/projects/zupather/showcase/curve_editor.mp4',
+        src: '/assets/projects/zupather/showcase/curve_editor.mp4?v=2',
         poster: '/assets/projects/zupather/showcase/curve_editor.jpg',
         desc: 'Edits 1 to 10 concurrent Bézier curve tracks with Draw, Priority (0–20), Tunnel, and Clump/Loose spacing controls. Resamples trajectories at exact Δs = 1.0px arc-length increments with drift-free delta quantization and optional ZPV1 float32 portal trailers.'
       },
@@ -382,12 +382,6 @@
     const controls = document.createElement('div');
     controls.className = 'zc-pip-controls';
     controls.innerHTML = `
-      <button type="button" class="zc-pip-ctrl-btn" data-pip-action="toggle" aria-label="Pause or play" title="Play / Pause">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
-          <rect x="6" y="5" width="4" height="14" rx="1"></rect>
-          <rect x="14" y="5" width="4" height="14" rx="1"></rect>
-        </svg>
-      </button>
       <button type="button" class="zc-pip-ctrl-btn" data-pip-action="return" aria-label="Back to card" title="Return to card">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2"></rect>
@@ -403,6 +397,36 @@
       </button>
     `;
 
+    const bottomBar = document.createElement('div');
+    bottomBar.className = 'zc-pip-bottom';
+    bottomBar.innerHTML = `
+      <input type="range" class="zc-pip-seek" min="0" max="1000" step="1" value="0" aria-label="Seek video" />
+      <div class="zc-pip-transport">
+        <div class="zc-pip-transport-left">
+          <button type="button" class="zc-pip-mini-btn" data-pip-action="rew5" aria-label="Rewind 5 seconds" title="-5s">-5s</button>
+          <button type="button" class="zc-pip-mini-btn is-play" data-pip-action="toggle" aria-label="Pause or play" title="Play / Pause">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+          </button>
+          <button type="button" class="zc-pip-mini-btn" data-pip-action="fwd5" aria-label="Forward 5 seconds" title="+5s">+5s</button>
+        </div>
+        <span class="zc-pip-time">0:00 / 0:00</span>
+      </div>
+    `;
+
+    const seekInput = bottomBar.querySelector('.zc-pip-seek');
+    const timeLabel = bottomBar.querySelector('.zc-pip-time');
+
+    const formatPipTime = sec => {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const total = Math.floor(sec);
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    };
+
     const resizeTL = document.createElement('div');
     resizeTL.className = 'zc-pip-resize-tl';
     resizeTL.setAttribute('aria-hidden', 'true');
@@ -413,16 +437,51 @@
 
     pipEl.appendChild(floatVid);
     pipEl.appendChild(controls);
+    pipEl.appendChild(bottomBar);
     pipEl.appendChild(resizeTL);
     pipEl.appendChild(resizeBR);
     document.body.appendChild(pipEl);
 
+    let isSeeking = false;
+
     const syncToggleIcon = () => {
-      const btn = controls.querySelector('[data-pip-action="toggle"]');
+      const btn = bottomBar.querySelector('[data-pip-action="toggle"]');
       if (!btn) return;
       btn.innerHTML = floatVid.paused
-        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="7,5 19,12 7,19"></polygon></svg>'
-        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="7,5 19,12 7,19"></polygon></svg>'
+        : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+    };
+
+    const syncTimeUi = () => {
+      const dur = floatVid.duration;
+      const cur = floatVid.currentTime || 0;
+      if (timeLabel) {
+        timeLabel.textContent = `${formatPipTime(cur)} / ${formatPipTime(dur)}`;
+      }
+      if (seekInput && !isSeeking && Number.isFinite(dur) && dur > 0) {
+        const ratio = Math.max(0, Math.min(1, cur / dur));
+        seekInput.value = String(Math.round(ratio * 1000));
+        seekInput.style.setProperty('--pip-progress', `${(ratio * 100).toFixed(1)}%`);
+      }
+    };
+
+    const onSeekInput = () => {
+      if (!seekInput) return;
+      isSeeking = true;
+      const dur = floatVid.duration;
+      const ratio = Number(seekInput.value) / 1000;
+      seekInput.style.setProperty('--pip-progress', `${(ratio * 100).toFixed(1)}%`);
+      if (Number.isFinite(dur) && dur > 0) {
+        try { floatVid.currentTime = ratio * dur; } catch (_) {}
+        if (timeLabel) {
+          timeLabel.textContent = `${formatPipTime(floatVid.currentTime)} / ${formatPipTime(dur)}`;
+        }
+      }
+    };
+
+    const onSeekChange = () => {
+      isSeeking = false;
+      syncTimeUi();
     };
 
     floatVid.addEventListener('loadedmetadata', () => {
@@ -431,11 +490,17 @@
           floatVid.currentTime = startTime;
         }
       } catch (_) {}
+      syncTimeUi();
       const p = floatVid.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
     }, { once: true });
     floatVid.addEventListener('play', syncToggleIcon);
     floatVid.addEventListener('pause', syncToggleIcon);
+    floatVid.addEventListener('timeupdate', syncTimeUi);
+    if (seekInput) {
+      seekInput.addEventListener('input', onSeekInput);
+      seekInput.addEventListener('change', onSeekChange);
+    }
     floatVid.src = srcUrl;
     try { floatVid.load(); } catch (_) {}
 
@@ -498,7 +563,7 @@
 
     const onPointerDown = e => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest('.zc-pip-ctrl-btn')) return;
+      if (e.target.closest('.zc-pip-ctrl-btn, .zc-pip-bottom')) return;
 
       const rect = pinToLeftTop();
       startX = e.clientX;
@@ -536,6 +601,17 @@
         } else {
           try { floatVid.pause(); } catch (_) {}
         }
+      } else if (action === 'rew5') {
+        try {
+          floatVid.currentTime = Math.max(0, (floatVid.currentTime || 0) - 5);
+          syncTimeUi();
+        } catch (_) {}
+      } else if (action === 'fwd5') {
+        try {
+          const maxDur = Number.isFinite(floatVid.duration) ? floatVid.duration : Infinity;
+          floatVid.currentTime = Math.min(maxDur, (floatVid.currentTime || 0) + 5);
+          syncTimeUi();
+        } catch (_) {}
       } else if (action === 'return' || action === 'close') {
         closeFloatingPiP(true);
       }
@@ -559,6 +635,7 @@
 
     pipEl.addEventListener('pointerdown', onPointerDown);
     controls.addEventListener('click', onControlsClick);
+    bottomBar.addEventListener('click', onControlsClick);
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onWindowResize, { passive: true });
 
@@ -572,6 +649,12 @@
         stopInteraction();
         pipEl.removeEventListener('pointerdown', onPointerDown);
         controls.removeEventListener('click', onControlsClick);
+        bottomBar.removeEventListener('click', onControlsClick);
+        if (seekInput) {
+          seekInput.removeEventListener('input', onSeekInput);
+          seekInput.removeEventListener('change', onSeekChange);
+        }
+        floatVid.removeEventListener('timeupdate', syncTimeUi);
         document.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('resize', onWindowResize);
         try { floatVid.pause(); } catch (_) {}

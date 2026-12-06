@@ -179,13 +179,34 @@
     };
   }
 
-  function buildEditionCatalog(repoName, prefix, isFull) {
-    const unreleasedChangelog = {
-      tag: 'v0.8.1',
-      date: isFull ? '2026-12-03' : '2026-12-02',
-      releaseUrls: { gitlab: null, github: null },
-      assets: createEmptyAssets()
+  function makeDualMultiOsReleaseEntry(repoName, prefix, tag, date) {
+    const encodedProject = encodeURIComponent(`rizkybayuu/${repoName}`);
+    const glBase = `https://gitlab.com/api/v4/projects/${encodedProject}/packages/generic/${repoName}/${tag}`;
+    const ghBase = `https://github.com/rizkybayuu/${repoName}/releases/download/${tag}`;
+    const assets = createEmptyAssets();
+
+    assets.windows.gitlab = { label: '.zip', url: `${glBase}/${prefix}-${tag}-windows-x86-32bit.zip` };
+    assets.windows.github = { label: '.zip', url: `${ghBase}/${prefix}-${tag}-windows-x86-32bit.zip` };
+    assets.linux.gitlab = { label: '.tar.gz', url: `${glBase}/${prefix}-${tag}-linux-x86_64-64bit.tar.gz` };
+    assets.linux.github = { label: '.tar.gz', url: `${ghBase}/${prefix}-${tag}-linux-x86_64-64bit.tar.gz` };
+    assets.android.gitlab = { label: '.zip', url: `${glBase}/${prefix}-${tag}-android-arm64-v8a_x86_64-64bit.zip` };
+    assets.android.github = { label: '.zip', url: `${ghBase}/${prefix}-${tag}-android-arm64-v8a_x86_64-64bit.zip` };
+
+    return {
+      tag,
+      date,
+      releaseUrls: {
+        gitlab: `https://gitlab.com/rizkybayuu/${repoName}/-/releases/${tag}`,
+        github: `https://github.com/rizkybayuu/${repoName}/releases/tag/${tag}`
+      },
+      assets
     };
+  }
+
+  function buildEditionCatalog(repoName, prefix, isFull) {
+    const dualMulti = [
+      ['v0.8.1', '2026-12-06']
+    ];
 
     const glMulti = [
       ['v0.8.0.4', '2026-11-29'],
@@ -257,7 +278,7 @@
     ));
 
     return [
-      unreleasedChangelog,
+      ...dualMulti.map(([t, d]) => makeDualMultiOsReleaseEntry(repoName, prefix, t, d)),
       ...glMulti.map(([t, d]) => makeGitLabReleaseEntry(repoName, prefix, t, d, true)),
       ...glWinOnly.map(([t, d]) => makeGitLabReleaseEntry(repoName, prefix, t, d, false)),
       discordRelease,
