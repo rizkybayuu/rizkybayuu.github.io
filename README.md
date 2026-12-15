@@ -1,6 +1,6 @@
-# rizkybayuu.gitlab.io / rizkybayuu.github.io (v2.0.0.1)
+# rizkybayuu.gitlab.io / rizkybayuu.github.io (v2.0.1)
 
-> **Version:** 2.0.0.1  
+> **Version:** 2.0.1  
 > **Architecture:** Frameworkless Static SPA (Vanilla HTML5, CSS3, ES6+ JavaScript) with Path-Based Routing  
 > **Primary Live Deployment (GitLab Pages):** [https://rizkybayuu.gitlab.io/](https://rizkybayuu.gitlab.io/)  
 > **Mirror Live Deployment (GitHub Pages):** [https://rizkybayuu.github.io/](https://rizkybayuu.github.io/)  
@@ -23,7 +23,8 @@ Starting in **v2.0**, every primary section and detail view resolves to a clean,
 | `/works/<category>` | Works Category Detail | Direct category view (e.g. `/works/3d-motion-graphics`, `/works/code-systems`) |
 | `/skills` | Skills Matrix | Touch typing summary banner and 3 interactive SVG donut cards |
 | `/skills/<section>` | Skills Detail Panel | Direct section view (`typing`, `craft`, `software`, `language`) |
-| `/projects` | Projects Showcase | Flagship software engineering cards (`ZuCompleluxe` and `ZuPather`) |
+| `/projects` | Projects Showcase | Flagship software engineering cards (`Frutiger NEXT`, `ZuCompleluxe`, and `ZuPather`) |
+| `/projects/FrutigerNext/` | Frutiger NEXT Interactive Showcase | Standalone zero-`.glb` WebGL2 stained-glass showcase built from `web-src/FrutigerNext/` |
 | `/projects/ZuCompleluxe` | ZuCompleluxe Detail | Dedicated project hero view (`/overview` and `/downloads` deep-links included) |
 | `/projects/ZuPather` | ZuPather Detail | Dedicated project hero view (`/overview` and `/downloads` deep-links included) |
 | `/connect` | Connect & Profiles | Unified Instagram 3-profile card, social channels, and developer/asset marketplaces |
@@ -52,8 +53,8 @@ Starting in **v2.0**, every primary section and detail view resolves to a clean,
 3. **Skills Telemetry & Live 60 WPM Simulator ([skills.js](./skills.js))**:
    - 60 WPM (`~300 CPM`, `>= 95%` accuracy) simulator with proportional speed governor, bigram timing variance, inline typo recovery, and Google Drive test proof link.
    - 3 interactive SVG donut cards covering **Craft & Disciplines** (6 domains / 34 skills), **Software & Tools** (5 toolchains / 12 applications including **Blender**, **Affinity**, Photoshop, Illustrator, GIMP, DaVinci Resolve, FL Studio, AI Agent, VS Code, GitHub, Linux Console, QEMU), and **Language Fluency** (Indonesian, Javanese, English).
-4. **Projects Showcase ([projects.js](./projects.js), [project-showcase.js](./project-showcase.js))**:
-   - Borderless Atmospheric Showcase presenting `ZuCompleluxe` and `ZuPather` as alternating pure-artwork editorial rows floating directly over the starfield, featuring ambient underglow, a reactive atmospheric backdrop (`#projects-atmo-bg`), categorized badges, OS platform metadata, scrollable Android stacking, and immersive 3-segment detail pages with dual Hero CTA buttons (`Explore Overview` + `Download`), auto-hiding draggable right-edge scrollbar, section deep-link scroll-spy (`/overview` and `/downloads`), universal hover-only Picture-in-Picture across all showcase video cards, 3D tilt hover, and earliest-to-latest GitLab/GitHub/Discord release archives.
+4. **Projects Showcase ([projects.js](./projects.js), [project-showcase.js](./project-showcase.js), [web-src/FrutigerNext/](./web-src/FrutigerNext/))**:
+   - Borderless Atmospheric Showcase presenting `Frutiger NEXT`, `ZuCompleluxe`, and `ZuPather` as alternating pure-artwork editorial rows floating directly over the starfield, featuring ambient underglow, a reactive atmospheric backdrop (`#projects-atmo-bg`), categorized badges, OS platform metadata, scrollable Android stacking, direct standalone WebGL2 showcase routing (`/projects/FrutigerNext/`), and immersive 3-segment detail pages with dual Hero CTA buttons (`Explore Overview` + `Download`), auto-hiding draggable right-edge scrollbar, section deep-link scroll-spy (`/overview` and `/downloads`), universal hover-only Picture-in-Picture across all showcase video cards, 3D tilt hover, and earliest-to-latest GitLab/GitHub/Discord release archives.
 5. **Connect Directory ([connect.js](./connect.js))**:
    - Consolidated Instagram 3-account card (`@rizkyby.art`, `@rizkyby.portfolio`, `@rizbayuu_`), YouTube (`@rizky_bayuu`), TikTok (`@rizkybayu354`), Discord (`lamp_y` clipboard copy), GitHub (`@rizkybayuu`), BlenderKit (`Author ID: 1305503`), Shutterstock (`@rizkybayuu`), and Fiverr.
 6. **Commissions & Inquiries ([hire.js](./hire.js))**:
@@ -65,7 +66,7 @@ Starting in **v2.0**, every primary section and detail view resolves to a clean,
 
 ## Tech Stack & Deployment
 
-- **Markup**: Semantic HTML5 (`v2.0.0.1` metadata tag, dark color scheme)
+- **Markup**: Semantic HTML5 (`v2.0.1` metadata tag, dark color scheme)
 - **Styles**: Vanilla CSS3 (unconstrained linear `rem` scaling without `clamp()`, CSS Grid/Flexbox, custom properties)
 - **Logic**: Modular Vanilla JavaScript ES6+ (`catalog.js`, `skills.js`, `project-showcase.js`, `projects.js`, `connect.js`, `hire.js`, `support.js`, `script.js`)
 - **Fonts**: Atkinson Hyperlegible & JetBrains Mono

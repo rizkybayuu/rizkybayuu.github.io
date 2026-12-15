@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Frutiger NEXT — Non-destructive, modular Windows 11 to Windows XP / Frutiger Aero GUI restoration framework powered by Bring-Your-Own-ISO asset extraction."
+    />
+    <title>Frutiger next — Interactive 3D &amp; Windows 11 GUI Restoration</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <radialGradient id="fn-core-glow" cx="50%" cy="49%" r="48%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+          <stop offset="35%" stop-color="#dfe8f2" stop-opacity="0.24" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="fn-tl-grad" gradientUnits="userSpaceOnUse" cx="31" cy="30" r="24">
+          <stop offset="0%" stop-color="#c3bbf4" />
+          <stop offset="48%" stop-color="#8473dc" />
+          <stop offset="100%" stop-color="#6550c2" />
+        </radialGradient>
+        <radialGradient id="fn-tr-grad" gradientUnits="userSpaceOnUse" cx="33.5" cy="30.5" r="24">
+          <stop offset="0%" stop-color="#b4dca8" />
+          <stop offset="48%" stop-color="#63aa52" />
+          <stop offset="100%" stop-color="#44893a" />
+        </radialGradient>
+        <radialGradient id="fn-bl-grad" gradientUnits="userSpaceOnUse" cx="30" cy="32" r="24">
+          <stop offset="0%" stop-color="#c5daf2" />
+          <stop offset="48%" stop-color="#82a6ce" />
+          <stop offset="100%" stop-color="#5d83b0" />
+        </radialGradient>
+        <radialGradient id="fn-br-grad" gradientUnits="userSpaceOnUse" cx="32.5" cy="32" r="24">
+          <stop offset="0%" stop-color="#f2f5d2" />
+          <stop offset="50%" stop-color="#c4cf86" />
+          <stop offset="100%" stop-color="#9cb05c" />
+        </radialGradient>
+        <linearGradient id="fn-frost-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.02" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.14" />
+        </linearGradient>
+        <path id="fn-pane-tl" d="M36.80 12.80 C35.01 18.18 33.33 23.60 31.60 29.00 Q31.20 29.80 30.40 29.50 C24.76 26.81 17.40 27.56 12.30 30.90 Q11.50 30.60 11.20 29.80 C13.01 24.62 14.54 19.33 16.70 14.30 Q17.30 13.50 18.00 12.80 C22.93 8.95 30.41 8.67 36.00 11.30 Q36.60 12.00 36.80 12.80 Z" />
+        <path id="fn-pane-tr" d="M58.80 13.10 C58.51 18.48 55.95 23.64 54.70 28.90 Q54.40 29.70 53.60 30.10 C48.02 33.61 40.23 34.16 34.20 31.10 Q33.60 30.30 33.50 29.50 C35.19 24.09 36.92 18.71 38.60 13.30 Q38.90 12.50 39.70 12.70 C45.24 15.23 52.20 14.33 57.60 12.00 Q58.40 12.30 58.80 13.10 Z" />
+        <path id="fn-pane-bl" d="M30.30 33.00 C28.53 38.53 26.80 44.08 25.00 49.60 Q24.70 50.40 23.90 50.30 C18.61 47.13 11.76 48.18 6.30 50.20 Q5.50 49.60 5.00 48.90 C6.02 43.51 8.36 38.67 9.90 33.50 Q10.30 32.70 11.00 32.30 C16.37 28.88 23.87 28.42 29.60 31.40 Q30.20 32.20 30.30 33.00 Z" />
+        <path id="fn-pane-br" d="M53.60 32.60 C51.64 38.28 50.54 44.32 48.10 49.80 Q47.50 50.60 46.70 51.30 C41.32 55.43 33.26 54.98 27.50 51.90 Q26.80 51.20 26.80 50.40 C28.59 44.76 30.42 39.14 32.20 33.50 Q32.60 32.70 33.40 33.00 C39.38 35.88 47.14 35.07 52.60 31.70 Q53.30 31.80 53.60 32.60 Z" />
+        <clipPath id="fn-clip-tl"><use href="#fn-pane-tl" /></clipPath>
+        <clipPath id="fn-clip-tr"><use href="#fn-pane-tr" /></clipPath>
+        <clipPath id="fn-clip-bl"><use href="#fn-pane-bl" /></clipPath>
+        <clipPath id="fn-clip-br"><use href="#fn-pane-br" /></clipPath>
+        <g id="fn-brand-mark">
+          <circle class="fn-core-glow" cx="32" cy="31.3" r="24" fill="url(#fn-core-glow)" />
+          <g class="fn-panes-group" transform="translate(32 32) scale(0.93) translate(-32 -32)">
+            <g transform="translate(-1.45, -1.25)">
+              <use href="#fn-pane-tl" fill="url(#fn-tl-grad)" />
+              <use href="#fn-pane-tl" fill="url(#fn-frost-sheen)" />
+              <use class="fn-bevel-rim" href="#fn-pane-tl" fill="none" clip-path="url(#fn-clip-tl)" stroke="rgba(255,255,255,0.62)" stroke-width="2.4" stroke-linejoin="round" />
+            </g>
+            <g transform="translate(1.45, -1.10)">
+              <use href="#fn-pane-tr" fill="url(#fn-tr-grad)" />
+              <use href="#fn-pane-tr" fill="url(#fn-frost-sheen)" />
+              <use class="fn-bevel-rim" href="#fn-pane-tr" fill="none" clip-path="url(#fn-clip-tr)" stroke="rgba(255,255,255,0.62)" stroke-width="2.4" stroke-linejoin="round" />
+            </g>
+            <g transform="translate(-1.45, 1.20)">
+              <use href="#fn-pane-bl" fill="url(#fn-bl-grad)" />
+              <use href="#fn-pane-bl" fill="url(#fn-frost-sheen)" />
+              <use class="fn-bevel-rim" href="#fn-pane-bl" fill="none" clip-path="url(#fn-clip-bl)" stroke="rgba(255,255,255,0.62)" stroke-width="2.4" stroke-linejoin="round" />
+            </g>
+            <g transform="translate(1.45, 1.30)">
+              <use href="#fn-pane-br" fill="url(#fn-br-grad)" />
+              <use href="#fn-pane-br" fill="url(#fn-frost-sheen)" />
+              <use class="fn-bevel-rim" href="#fn-pane-br" fill="none" clip-path="url(#fn-clip-br)" stroke="rgba(255,255,255,0.62)" stroke-width="2.4" stroke-linejoin="round" />
+            </g>
+          </g>
+        </g>
+      </defs>
+    </svg>
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#hero" aria-label="Frutiger NEXT Home">
+        <svg class="brand-svg" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+          <use href="#fn-brand-mark" />
+        </svg>
+        <span class="brand-word">Frutiger<sup>next</sup></span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#modules">Modules</a>
+        <a href="#license">License</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a
+          class="pill-btn back-portfolio-btn"
+          href="../../projects/"
+          title="Back to rizkybayuu Projects"
+        >
+          <span aria-hidden="true">&larr;</span>
+          <span class="back-portfolio-label">Projects</span>
+        </a>
+
+        <button
+          type="button"
+          class="pill-btn"
+          id="btn-theme-toggle"
+          title="Switch Dark / Light Theme (Shortcut: T)"
+        >
+          <span class="theme-swatch" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Dark</span>
+          <kbd>T</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="pill-btn"
+          id="btn-wallpaper-mode"
+          title="Toggle Clean Wallpaper Mode (Shortcut: H)"
+        >
+          <span class="dot-live"></span>
+          <span>Clean Mode</span>
+          <kbd>H</kbd>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="hero">
+        <h1 class="sr-only">Frutiger NEXT — Interactive 3D Stage &amp; Windows 11 GUI Transformation</h1>
+        <canvas id="frutiger-canvas" aria-label="Interactive 3D Frutiger next logo"></canvas>
+
+        <div class="loading-badge" id="loading-badge">
+          <span class="spinner"></span>
+          <span>Initializing 3D glass shader…</span>
+        </div>
+
+        <div class="webgl-fallback hidden" id="webgl-fallback">
+          <div class="fallback-card">
+            <h2>WebGL Unavailable</h2>
+            <p>Interactive 3D stained-glass lighting requires a WebGL-enabled browser.</p>
+          </div>
+        </div>
+
+        <div class="hero-hint" id="hero-hint">
+          <span class="hint-desktop">Move cursor to steer light &bull; Click glass to pulse</span>
+          <span class="hint-touch">Drag glass to steer light &bull; Tap to pulse</span>
+          <span class="sep">&bull;</span>
+          <a href="#overview" class="hint-link">Explore &darr;</a>
+        </div>
+
+        <aside class="studio-dock" id="studio-dock" aria-label="Light Studio Controls">
+          <button
+            type="button"
+            class="studio-toggle"
+            id="studio-toggle"
+            aria-expanded="false"
+            aria-controls="studio-panel"
+          >
+            <span class="studio-orb" aria-hidden="true"></span>
+            <span>Light Studio</span>
+          </button>
+
+          <div class="studio-panel" id="studio-panel" hidden>
+            <div class="studio-header">
+              <span>Light Studio</span>
+              <button type="button" class="text-btn" id="btn-reset">Reset</button>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Theme</span>
+              <div class="segmented" role="group" aria-label="Theme">
+                <button type="button" class="seg-btn active" data-theme-mode="dark">Dark</button>
+                <button type="button" class="seg-btn" data-theme-mode="light">Light</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Light Mode</span>
+              <div class="segmented" role="group" aria-label="Light Mode">
+                <button type="button" class="seg-btn active" data-mode="cursor">Cursor</button>
+                <button type="button" class="seg-btn" data-mode="orbit">Orbit</button>
+                <button type="button" class="seg-btn" data-mode="static">Static</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Pane Palette</span>
+              <div class="segmented" role="group" aria-label="Pane Palette">
+                <button type="button" class="seg-btn active" data-palette="frutiger">Frutiger NEXT</button>
+                <button type="button" class="seg-btn" data-palette="luna">Classic Luna</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label class="control-label" for="slider-depth">Light Z-Depth</label>
+                <span class="control-val" id="val-depth">0.18</span>
+              </div>
+              <input id="slider-depth" type="range" min="-0.5" max="3.4" step="0.05" value="0.18" />
+              <div class="range-hints">
+                <span>Backlit Caustics</span>
+                <span>Front Gloss</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label class="control-label" for="slider-intensity">Light Intensity</label>
+                <span class="control-val" id="val-intensity">1.05</span>
+              </div>
+              <input id="slider-intensity" type="range" min="0.4" max="2.0" step="0.05" value="1.05" />
+            </div>
+
+            <label class="toggle-row">
+              <span>3D Tilt Parallax</span>
+              <input type="checkbox" id="chk-parallax" checked />
+              <span class="switch-ui"></span>
+            </label>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section" id="overview">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Windows 11 Build 26100 &rarr; Windows XP / Frutiger Evolution</span>
+            <h2>Native, Non-Destructive GUI Restoration</h2>
+            <p>
+              <strong>Frutiger NEXT</strong> transforms modern Windows 11 into an authentic or revamped
+              Windows XP / Frutiger desktop in real time—without touching a single byte of
+              <code>C:\Windows\System32</code>, without rebooting, and without bundling proprietary
+              Microsoft binaries.
+            </p>
+          </div>
+
+          <div class="pillars-grid">
+            <article class="glass-card reveal" data-accent="violet">
+              <div class="card-tag">01 / BYOI Pre-Requisite</div>
+              <h3>Direct ISO 9660 &amp; CAB Extractor</h3>
+              <p>
+                Reads user-supplied Windows XP SP3 ISOs directly without mounting, decompresses
+                <code>\I386\*.MS_</code> &amp; <code>*.DL_</code> archives in RAM via native Win32
+                <code>cabinet.dll</code>, and parses PE <code>.rsrc</code> assets cleanly.
+              </p>
+            </article>
+
+            <article class="glass-card reveal" data-accent="green">
+              <div class="card-tag">02 / Zero Reboot</div>
+              <h3>Live In-Memory Application</h3>
+              <p>
+                Apply or restore Windows 11 instantly while your apps stay open. Replaces XAML
+                <code>Shell_TrayWnd</code> with a native Win32 Luna AppBar, updates DWM corners, and
+                broadcasts live theme metrics.
+              </p>
+            </article>
+
+            <article class="glass-card reveal" data-accent="blue">
+              <div class="card-tag">03 / Modular Engine</div>
+              <h3>Isolated <code>modules\fnext_*.dll</code></h3>
+              <p>
+                Every UI layer—Taskbar, Start Menu, Window Frames, Explorer Toolbar, Icon
+                Redirector, and Win32 Controls—runs as an independently toggleable sidecar guarded
+                by a strict gatekeeper and crash-safe watchdog.
+              </p>
+            </article>
+
+            <article class="glass-card reveal" data-accent="lime">
+              <div class="card-tag">04 / Dual Aesthetic</div>
+              <h3>Authentic 2001 &amp; Revamped Modes</h3>
+              <p>
+                Switch seamlessly between pixel-faithful ISO-extracted Luna aesthetics and original
+                custom-designed <strong>Frutiger NEXT</strong> icons and glossy glass surfaces.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="architecture">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">System Architecture</span>
+            <h2>Clean Separation Between Source Code &amp; User Assets</h2>
+            <p>
+              Built on a hybrid <strong>Rust</strong> patcher core plus thin clean-room <strong>C11 / C++17</strong>
+              runtime sidecars for <code>x86_64</code> Windows 11 hosts &mdash; completely safe for System File Checker
+              and Windows Update.
+            </p>
+          </div>
+
+          <div class="pipeline reveal">
+            <div class="pipe-step glass-card" data-accent="violet">
+              <span class="pipe-num">Step 01</span>
+              <h4>WinXP SP3 ISO</h4>
+              <p>Local user-owned media (<code>LUNA.MS_</code>, <code>SHELL32.DL_</code>, <code>BLISS.JP_</code>, <code>*.WA_</code>)</p>
+            </div>
+            <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipe-step glass-card" data-accent="blue">
+              <span class="pipe-num">Step 02</span>
+              <h4>FrutigerNEXT.exe</h4>
+              <p>One-time in-RAM CAB/PE extraction + Clay UI patcher &amp; <code>frutigernext.ini</code></p>
+            </div>
+            <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipe-step glass-card" data-accent="green">
+              <span class="pipe-num">Step 03</span>
+              <h4>fnext_host.exe</h4>
+              <p>User-mode shell coordinator &amp; <code>fnext_checker.dll</code> integrity gatekeeper</p>
+            </div>
+            <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipe-step glass-card" data-accent="lime">
+              <span class="pipe-num">Step 04</span>
+              <h4>Live Desktop</h4>
+              <p>1-Click Apply / Restore with automatic fallback protection</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="modules">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Sidecar Ecosystem</span>
+            <h2>Modular DLL Architecture</h2>
+          </div>
+
+          <div class="modules-grid">
+            <div class="module-item glass-card reveal" data-accent="green">
+              <code>fnext_checker.dll</code>
+              <span>Mandatory pre-flight asset manifest &amp; Windows build gatekeeper.</span>
+            </div>
+            <div class="module-item glass-card reveal" data-accent="blue">
+              <code>fnext_taskbar.dll</code>
+              <span>Native Win32 XP Taskbar, Start button, Quick Launch &amp; System Tray.</span>
+            </div>
+            <div class="module-item glass-card reveal" data-accent="violet">
+              <code>fnext_startmenu.dll</code>
+              <span>Two-column XP Start Menu, All Programs cascade &amp; Shutdown modal.</span>
+            </div>
+            <div class="module-item glass-card reveal" data-accent="lime">
+              <code>fnext_frame.dll</code>
+              <span>Disables DWM rounded corners &amp; renders Luna/Frutiger non-client frames.</span>
+            </div>
+            <div class="module-item glass-card reveal" data-accent="blue">
+              <code>fnext_explorer.dll</code>
+              <span>Classic Explorer ReBar toolbar &amp; left-hand System Tasks sidebar.</span>
+            </div>
+            <div class="module-item glass-card reveal" data-accent="green">
+              <code>fnext_icons.dll</code>
+              <span>In-memory <code>.mun</code> / <code>shell32</code> icon redirector + Revamped pack.</span>
+            </div>
+            <div class="module-item glass-card reveal" data-accent="violet">
+              <code>fnext_uxtheme.dll</code>
+              <span>In-memory <code>luna.mst</code> control renderer for classic Win32 widgets.</span>
+            </div>
+            <div class="module-item glass-card reveal" data-accent="lime">
+              <code>fnext_errorreport.dll</code>
+              <span>Crash-safe watchdog with automatic module bypass to prevent shell loops.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="license">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Legal &amp; Open-Source Protection</span>
+            <h2>3-Layer Split Licensing Model</h2>
+            <p>
+              Designed to keep the project open for community learning while strictly blocking
+              closed-source repackaging, commercial skin-pack theft, and copyright infringement.
+            </p>
+          </div>
+
+          <div class="license-grid">
+            <article class="glass-card reveal" data-accent="green">
+              <span class="badge-pill">Engine &amp; Patcher Source</span>
+              <h3>GPLv3 + Sec. 7 Interop Exception</h3>
+              <p>
+                Protects all Rust patcher/extractor core and C11/C++17 sidecar code with strong copyleft.
+                Permits non-commercial local runtime interoperation with Windows 11, while
+                automatically revoking rights for any commercial or closed-source bundling.
+              </p>
+            </article>
+
+            <article class="glass-card reveal" data-accent="violet">
+              <span class="badge-pill">Original Revamped Artwork</span>
+              <h3>CC BY-NC-ND 4.0</h3>
+              <p>
+                Covers all handcrafted 3D renders, custom revamped icons, and original visual assets
+                authored for <strong>Frutiger NEXT</strong>—preserving attribution while prohibiting
+                commercial exploitation or unauthorized derivatives.
+              </p>
+            </article>
+
+            <article class="glass-card reveal" data-accent="blue">
+              <span class="badge-pill">Bundled UI Typography</span>
+              <h3>Fira Sans &mdash; SIL OFL 1.1</h3>
+              <p>
+                Fully open-source humanist typeface bundled cleanly with <code>OFL.txt</code>.
+                Zero proprietary Microsoft fonts, system binaries, or copyrighted XP files are ever
+                hosted or distributed in the repository.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <div class="footer-brand-row">
+            <svg class="brand-svg brand-svg-sm" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+              <use href="#fn-brand-mark" />
+            </svg>
+            <span class="brand-word">Frutiger<sup>next</sup></span>
+          </div>
+          <p>Designed &amp; Orchestrated by <strong>Rizky Bayuu</strong> &bull; Clean-Room Systems &amp; UI Engineering Portfolio</p>
+        </div>
+        <div class="footer-links">
+          <a href="../../projects/">Portfolio Projects</a>
+          <a href="https://github.com/rizkybayuu/FrutigerNext" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://gitlab.com/rizkybayuu/FrutigerNext" target="_blank" rel="noopener noreferrer">GitLab</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

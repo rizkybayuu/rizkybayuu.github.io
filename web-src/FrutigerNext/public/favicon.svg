@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="c" cx="50%" cy="49%" r="48%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+      <stop offset="35%" stop-color="#dfe8f2" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="tl-g" gradientUnits="userSpaceOnUse" cx="31" cy="30" r="24">
+      <stop offset="0%" stop-color="#c3bbf4" />
+      <stop offset="48%" stop-color="#8473dc" />
+      <stop offset="100%" stop-color="#6550c2" />
+    </radialGradient>
+    <radialGradient id="tr-g" gradientUnits="userSpaceOnUse" cx="33.5" cy="30.5" r="24">
+      <stop offset="0%" stop-color="#b4dca8" />
+      <stop offset="48%" stop-color="#63aa52" />
+      <stop offset="100%" stop-color="#44893a" />
+    </radialGradient>
+    <radialGradient id="bl-g" gradientUnits="userSpaceOnUse" cx="30" cy="32" r="24">
+      <stop offset="0%" stop-color="#c5daf2" />
+      <stop offset="48%" stop-color="#82a6ce" />
+      <stop offset="100%" stop-color="#5d83b0" />
+    </radialGradient>
+    <radialGradient id="br-g" gradientUnits="userSpaceOnUse" cx="32.5" cy="32" r="24">
+      <stop offset="0%" stop-color="#f2f5d2" />
+      <stop offset="50%" stop-color="#c4cf86" />
+      <stop offset="100%" stop-color="#9cb05c" />
+    </radialGradient>
+    <path id="tl" d="M36.80 12.80 C35.01 18.18 33.33 23.60 31.60 29.00 Q31.20 29.80 30.40 29.50 C24.76 26.81 17.40 27.56 12.30 30.90 Q11.50 30.60 11.20 29.80 C13.01 24.62 14.54 19.33 16.70 14.30 Q17.30 13.50 18.00 12.80 C22.93 8.95 30.41 8.67 36.00 11.30 Q36.60 12.00 36.80 12.80 Z" />
+    <path id="tr" d="M58.80 13.10 C58.51 18.48 55.95 23.64 54.70 28.90 Q54.40 29.70 53.60 30.10 C48.02 33.61 40.23 34.16 34.20 31.10 Q33.60 30.30 33.50 29.50 C35.19 24.09 36.92 18.71 38.60 13.30 Q38.90 12.50 39.70 12.70 C45.24 15.23 52.20 14.33 57.60 12.00 Q58.40 12.30 58.80 13.10 Z" />
+    <path id="bl" d="M30.30 33.00 C28.53 38.53 26.80 44.08 25.00 49.60 Q24.70 50.40 23.90 50.30 C18.61 47.13 11.76 48.18 6.30 50.20 Q5.50 49.60 5.00 48.90 C6.02 43.51 8.36 38.67 9.90 33.50 Q10.30 32.70 11.00 32.30 C16.37 28.88 23.87 28.42 29.60 31.40 Q30.20 32.20 30.30 33.00 Z" />
+    <path id="br" d="M53.60 32.60 C51.64 38.28 50.54 44.32 48.10 49.80 Q47.50 50.60 46.70 51.30 C41.32 55.43 33.26 54.98 27.50 51.90 Q26.80 51.20 26.80 50.40 C28.59 44.76 30.42 39.14 32.20 33.50 Q32.60 32.70 33.40 33.00 C39.38 35.88 47.14 35.07 52.60 31.70 Q53.30 31.80 53.60 32.60 Z" />
+    <clipPath id="ctl"><use href="#tl" /></clipPath>
+    <clipPath id="ctr"><use href="#tr" /></clipPath>
+    <clipPath id="cbl"><use href="#bl" /></clipPath>
+    <clipPath id="cbr"><use href="#br" /></clipPath>
+  </defs>
+  <circle cx="32" cy="31.3" r="24" fill="url(#c)" />
+  <g transform="translate(32 32) scale(0.93) translate(-32 -32)">
+    <g transform="translate(-1.45, -1.25)">
+      <use href="#tl" fill="url(#tl-g)" />
+      <use href="#tl" fill="none" clip-path="url(#ctl)" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(1.45, -1.10)">
+      <use href="#tr" fill="url(#tr-g)" />
+      <use href="#tr" fill="none" clip-path="url(#ctr)" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(-1.45, 1.20)">
+      <use href="#bl" fill="url(#bl-g)" />
+      <use href="#bl" fill="none" clip-path="url(#cbl)" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(1.45, 1.30)">
+      <use href="#br" fill="url(#br-g)" />
+      <use href="#br" fill="none" clip-path="url(#cbr)" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>

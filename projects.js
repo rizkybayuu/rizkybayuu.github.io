@@ -16,6 +16,29 @@
 
   const PROJECTS_DATA = [
     {
+      slug: 'FrutigerNext',
+      name: 'Frutiger NEXT',
+      role: 'WINDOWS 11 GUI FRAMEWORK',
+      shortDesc: 'Non-destructive Windows 11 to Windows XP / Frutiger Aero GUI restoration',
+      blurb: 'Clean-room, non-destructive Windows 11 to Windows XP / Frutiger Aero GUI restoration framework powered by Hybrid Rust + C11/C++17 sidecars and Bring-Your-Own-ISO extraction, paired with an interactive zero-GLB WebGL2 showcase.',
+      standaloneUrl: '/projects/FrutigerNext/',
+      thumb: '/assets/projects/frutigernext/poster.jpg',
+      accent: '#8b6cff',
+      accentRgb: '139, 108, 255',
+      badges: [
+        { label: 'Windows 11', kind: 'scope' },
+        { label: 'GUI Framework', kind: 'role' },
+        { label: 'Rust · C/C++', kind: 'tech' },
+        { label: 'WebGL2 Showcase', kind: 'tech' },
+        { label: 'Open Source', kind: 'license' }
+      ],
+      platforms: 'Windows 11 · WebGL2 Showcase',
+      repos: [
+        { label: 'GitLab', url: 'https://gitlab.com/rizkybayuu/FrutigerNext' },
+        { label: 'GitHub', url: 'https://github.com/rizkybayuu/FrutigerNext' }
+      ]
+    },
+    {
       slug: 'ZuCompleluxe',
       name: 'ZuCompleluxe',
       role: 'ENGINE EXPANSION',
@@ -290,6 +313,7 @@
 
   function buildZuPatherCatalog() {
     const dualGlGhStd = [
+      ['v0.6.1.2', '2026-12-10'],
       ['v0.6.1.1', '2026-12-06']
     ];
     const dualGlGhLegacy = [
@@ -1820,6 +1844,12 @@
     const canonicalSlug = resolveSlug(slug);
     if (!canonicalSlug) return false;
 
+    const project = PROJECTS_DATA.find(p => p.slug === canonicalSlug) || null;
+    if (project && project.standaloneUrl) {
+      window.location.assign(project.standaloneUrl);
+      return true;
+    }
+
     const initialSection = normalizeProjectSection(options.section);
     if (projectsDetailOpen && activeProjectSlug === canonicalSlug && typeof zcState.scrollToSection === 'function') {
       zcState.scrollToSection(initialSection, {
@@ -1830,7 +1860,6 @@
       return true;
     }
 
-    const project = PROJECTS_DATA.find(p => p.slug === canonicalSlug) || null;
     const detailEl = document.getElementById('projects-detail');
     if (!project || !detailEl) return false;
 
@@ -1916,9 +1945,11 @@
     const rowsHtml = PROJECTS_DATA.map((p, idx) => {
       const badgesHtml = p.badges.map((b, i) => renderPill(b, i)).join('');
       const reversedClass = idx % 2 === 1 ? ' is-reversed' : '';
+      const rowHref = p.standaloneUrl || `/projects/${p.slug}`;
+      const standaloneAttr = p.standaloneUrl ? ' data-standalone="true"' : '';
 
       return `
-        <a href="/projects/${escapeHtml(p.slug)}" class="proj-showcase-row${reversedClass}" data-index="${idx}" data-project="${escapeHtml(p.slug)}" style="--project-accent: ${p.accent}; --project-accent-rgb: ${p.accentRgb};" aria-label="Open ${escapeHtml(p.name)} project details">
+        <a href="${escapeHtml(rowHref)}" class="proj-showcase-row${reversedClass}" data-index="${idx}" data-project="${escapeHtml(p.slug)}"${standaloneAttr} style="--project-accent: ${p.accent}; --project-accent-rgb: ${p.accentRgb};" aria-label="Open ${escapeHtml(p.name)} project details">
           <div class="proj-art-wrap">
             <div class="proj-underglow" aria-hidden="true"></div>
             <div class="proj-art-frame">
@@ -1955,7 +1986,7 @@
             <span>SOFTWARE · PROJECTS</span>
           </div>
           <h2 class="projects-hero-title">PROJECTS</h2>
-          <p class="projects-hero-blurb">Software projects and tooling developed in C and C++.</p>
+          <p class="projects-hero-blurb">Software projects, GUI frameworks, and tooling developed in Rust, C, and C++.</p>
         </header>
 
         <div class="proj-showcase-list" id="proj-showcase-list">
@@ -2013,6 +2044,9 @@
 
       row.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+          return;
+        }
+        if (row.getAttribute('data-standalone') === 'true') {
           return;
         }
         e.preventDefault();

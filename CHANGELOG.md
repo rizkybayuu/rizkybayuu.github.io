@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.1] - 2026-12-15
+
+### Added
+- **Frutiger NEXT Flagship Project & Migrated WebGL2 Showcase (`projects.js`, `web-src/FrutigerNext/`, `projects/FrutigerNext/`)**:
+  - Prepended **Frutiger NEXT** (`WINDOWS 11 GUI FRAMEWORK`) above `ZuCompleluxe` in `PROJECTS_DATA` with `poster.jpg` (`assets/projects/frutigernext/poster.jpg`), violet accent (`#8b6cff`), technology badges (`Windows 11`, `GUI Framework`, `Rust · C/C++`, `WebGL2 Showcase`, `Open Source`), and direct navigation (`standaloneUrl: '/projects/FrutigerNext/'`).
+  - Migrated the complete interactive WebGL2 showcase source (`index.html`, TypeScript/WebGL2 shaders, `Fira Sans` WOFF2 font assets, `favicon.svg`, and Vite configuration) into `web-src/FrutigerNext/` building directly into `projects/FrutigerNext/` with a subtle `← Projects` navigation link back to the portfolio.
+- **ZuPather `v0.6.1.2` Release Entry (`projects.js`)**:
+  - Prepended `ZuPather v0.6.1.2` (`2026-12-10`) to the `ZuPather` Release Archive & Downloads table (`buildZuPatherCatalog`) with dual GitLab and GitHub release note links plus standardized `ZuPather-v0.6.1.2-windows-x86-32bit.zip` (Windows) and `ZuPather-v0.6.1.2-linux-x86_64-64bit.tar.gz` (Linux) package links.
+
+### Changed
+- **Portfolio Version Synchronization (`index.html`, `script.js`, `catalog.js`, `projects.js`, `style.css`, `404.html`, route stubs, `README.md`, `CHANGELOG.md`)**:
+  - Bumped all visible version markers, metadata tags, page titles, static directory entrypoints, and asset cache-busting query strings to `v2.0.1`, updated the Projects hero blurb to cover Rust alongside C and C++, and added `.gitignore` to exclude `web-src/**/node_modules/`.
+
+---
+
 ## [2.0.0.1] - 2026-12-06
 
 ### Added
