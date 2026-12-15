@@ -99,9 +99,10 @@
           class="pill-btn back-portfolio-btn"
           href="/projects"
           title="Back to rizkybayuu Projects"
+          aria-label="Back to Projects"
         >
-          <span aria-hidden="true">&larr;</span>
-          <span class="back-portfolio-label">Projects</span>
+          <span class="pill-sym" aria-hidden="true">&larr;</span>
+          <span class="pill-label">Projects</span>
         </a>
 
         <button
@@ -109,9 +110,10 @@
           class="pill-btn"
           id="btn-theme-toggle"
           title="Switch Dark / Light Theme (Shortcut: T)"
+          aria-label="Switch Dark or Light Theme"
         >
           <span class="theme-swatch" aria-hidden="true"></span>
-          <span id="theme-toggle-label">Dark</span>
+          <span class="pill-label" id="theme-toggle-label">Dark</span>
           <kbd>T</kbd>
         </button>
 
@@ -120,9 +122,10 @@
           class="pill-btn"
           id="btn-wallpaper-mode"
           title="Toggle Clean Wallpaper Mode (Shortcut: H)"
+          aria-label="Toggle Clean Wallpaper Mode"
         >
-          <span class="dot-live"></span>
-          <span>Clean Mode</span>
+          <span class="dot-live" aria-hidden="true"></span>
+          <span class="pill-label">Clean Mode</span>
           <kbd>H</kbd>
         </button>
       </div>
@@ -203,14 +206,6 @@
                   <button type="button" class="seg-btn active" data-mode="cursor">Cursor</button>
                   <button type="button" class="seg-btn" data-mode="orbit">Orbit</button>
                   <button type="button" class="seg-btn" data-mode="static">Static</button>
-                </div>
-              </div>
-
-              <div class="control-group">
-                <span class="control-label">Pane Palette</span>
-                <div class="segmented" role="group" aria-label="Pane Palette">
-                  <button type="button" class="seg-btn active" data-palette="frutiger">Frutiger NEXT</button>
-                  <button type="button" class="seg-btn" data-palette="luna">Classic Luna</button>
                 </div>
               </div>
 

@@ -1499,6 +1499,82 @@
     };
   }
 
+  let standaloneFlightActive = false;
+  let standaloneFlightEl = null;
+  let standaloneFlightBackdrop = null;
+  let standaloneFlightTimers = [];
+
+  function cleanupStandaloneFlight() {
+    standaloneFlightActive = false;
+    standaloneFlightTimers.forEach(id => window.clearTimeout(id));
+    standaloneFlightTimers = [];
+    if (standaloneFlightEl && standaloneFlightEl.parentNode) {
+      standaloneFlightEl.parentNode.removeChild(standaloneFlightEl);
+    }
+    standaloneFlightEl = null;
+    if (standaloneFlightBackdrop && standaloneFlightBackdrop.parentNode) {
+      standaloneFlightBackdrop.parentNode.removeChild(standaloneFlightBackdrop);
+    }
+    standaloneFlightBackdrop = null;
+  }
+
+  window.addEventListener('pageshow', cleanupStandaloneFlight);
+
+  function openStandaloneProjectWithFlight(project, sourceRect) {
+    if (!project || !project.standaloneUrl) return false;
+    if (standaloneFlightActive) return true;
+
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!sourceRect || sourceRect.width <= 0 || sourceRect.height <= 0 || reducedMotion) {
+      window.location.assign(project.standaloneUrl);
+      return true;
+    }
+
+    cleanupStandaloneFlight();
+    standaloneFlightActive = true;
+    try {
+      window.sessionStorage.setItem('fn_flight_enter', '1');
+    } catch (_) {}
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'zc-flight-backdrop';
+    document.body.appendChild(backdrop);
+    standaloneFlightBackdrop = backdrop;
+
+    const poster = document.createElement('div');
+    poster.className = 'zc-flight-stage';
+    poster.style.left = `${sourceRect.left}px`;
+    poster.style.top = `${sourceRect.top}px`;
+    poster.style.width = `${sourceRect.width}px`;
+    poster.style.height = `${sourceRect.height}px`;
+    poster.style.borderRadius = '22px';
+    poster.innerHTML = `<img src="${escapeHtml(project.thumb)}" alt="" />`;
+    document.body.appendChild(poster);
+    standaloneFlightEl = poster;
+
+    void poster.offsetWidth;
+
+    const t1 = window.setTimeout(() => {
+      if (standaloneFlightBackdrop) {
+        standaloneFlightBackdrop.classList.add('is-active');
+      }
+      if (standaloneFlightEl) {
+        standaloneFlightEl.style.left = '0px';
+        standaloneFlightEl.style.top = '0px';
+        standaloneFlightEl.style.width = `${window.innerWidth}px`;
+        standaloneFlightEl.style.height = `${window.innerHeight}px`;
+        standaloneFlightEl.style.borderRadius = '0px';
+      }
+    }, 16);
+
+    const t2 = window.setTimeout(() => {
+      window.location.assign(project.standaloneUrl);
+    }, 520);
+
+    standaloneFlightTimers.push(t1, t2);
+    return true;
+  }
+
   function runHeroZoomFlight(posterUrl, sourceRect, onArrive) {
     const heroMedia = document.getElementById('zc-hero-media');
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1848,9 +1924,12 @@
     if (project && project.standaloneUrl) {
       const targetSec = options && options.section ? String(options.section).toLowerCase() : '';
       const validFnSec = /^(overview|architecture|modules|license)$/.test(targetSec) ? targetSec : '';
-      const base = project.standaloneUrl.replace(/\/+$/, '');
-      window.location.assign(validFnSec ? `${base}/${validFnSec}/` : project.standaloneUrl);
-      return true;
+      if (validFnSec) {
+        const base = project.standaloneUrl.replace(/\/+$/, '');
+        window.location.assign(`${base}/${validFnSec}/`);
+        return true;
+      }
+      return openStandaloneProjectWithFlight(project, options.sourceRect || null);
     }
 
     const initialSection = normalizeProjectSection(options.section);
@@ -2047,9 +2126,6 @@
 
       row.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-          return;
-        }
-        if (row.getAttribute('data-standalone') === 'true') {
           return;
         }
         e.preventDefault();

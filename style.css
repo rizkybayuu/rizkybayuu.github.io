@@ -5669,6 +5669,20 @@ body.projects-detail-immersive #bg-meteors .meteor {
   z-index: 1;
 }
 
+.zc-flight-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  background: #07080b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zc-flight-backdrop.is-active {
+  opacity: 1;
+}
+
 .zc-flight-stage {
   position: fixed;
   z-index: 80;

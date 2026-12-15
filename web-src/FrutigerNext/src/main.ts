@@ -1,4 +1,4 @@
-import { FrutigerScene, type LightMode, type PaletteMode, type ThemeMode } from './scene/FrutigerScene';
+import { FrutigerScene, type LightMode, type ThemeMode } from './scene/FrutigerScene';
 import wallpaperDarkUrl from './assets/wallpapers/frutigernext_dark.webp';
 import wallpaperLightUrl from './assets/wallpapers/frutigernext_light.webp';
 
@@ -427,10 +427,17 @@ function init(): void {
   const fallbackEl = document.getElementById('webgl-fallback');
 
   let savedRedirect: string | null = null;
+  let fromFlight = false;
   try {
     savedRedirect = window.sessionStorage.getItem('fn_redirect');
     if (savedRedirect) window.sessionStorage.removeItem('fn_redirect');
+    fromFlight = window.sessionStorage.getItem('fn_flight_enter') === '1';
+    if (fromFlight) window.sessionStorage.removeItem('fn_flight_enter');
   } catch { /* ignore storage errors */ }
+
+  if (fromFlight) {
+    document.documentElement.classList.add('fn-flight-entering');
+  }
 
   const rawEntry =
     savedRedirect && savedRedirect.startsWith('/') && !savedRedirect.startsWith('//')
@@ -449,7 +456,6 @@ function init(): void {
   document.documentElement.dataset.theme = currentTheme;
 
   let currentLightMode: LightMode = 'cursor';
-  let currentPalette: PaletteMode = 'frutiger';
   let currentDepth = 0.18;
   let currentIntensity = 1.05;
   let currentParallax = true;
@@ -466,12 +472,35 @@ function init(): void {
   let scene: FrutigerScene | null = null;
   let webglFailed = false;
   let fallbackLoaded = false;
+  let flightSettled = !fromFlight;
 
   const ensureFallbackImagesLoaded = (): void => {
     if (fallbackLoaded) return;
     fallbackLoaded = true;
     if (fallbackImgDark && !fallbackImgDark.src) fallbackImgDark.src = wallpaperDarkUrl;
     if (fallbackImgLight && !fallbackImgLight.src) fallbackImgLight.src = wallpaperLightUrl;
+  };
+
+  if (fromFlight) {
+    ensureFallbackImagesLoaded();
+    fallbackEl?.classList.remove('hidden');
+    fallbackEl?.classList.add('is-flight-bridge');
+  }
+
+  const settleFlightBridge = (fadeOutFallback: boolean): void => {
+    if (flightSettled) return;
+    flightSettled = true;
+    document.documentElement.classList.remove('fn-flight-entering');
+    if (!fallbackEl) return;
+    if (fadeOutFallback) {
+      fallbackEl.classList.add('is-fading');
+      window.setTimeout(() => {
+        fallbackEl.classList.add('hidden');
+        fallbackEl.classList.remove('is-flight-bridge', 'is-fading');
+      }, 400);
+    } else {
+      fallbackEl.classList.remove('is-flight-bridge', 'is-fading');
+    }
   };
 
   const webglAvailableOnInit = Boolean(canvas && isWebGLAvailable());
@@ -485,19 +514,24 @@ function init(): void {
 
   const createSceneInstance = (): void => {
     if (!canvas || scene) return;
-    loadingBadge?.classList.remove('hidden', 'done');
+    if (!fromFlight) {
+      loadingBadge?.classList.remove('hidden', 'done');
+    } else {
+      loadingBadge?.classList.add('hidden', 'done');
+    }
     scene = new FrutigerScene(canvas, {
       onLoaded: () => {
         loadingBadge?.classList.add('done');
         window.setTimeout(() => loadingBadge?.classList.add('hidden'), 400);
+        settleFlightBridge(true);
       },
       onError: () => {
         webglFailed = true;
+        settleFlightBridge(false);
         set3DEnabled(false, false, 'unavailable');
       },
     });
     scene.setTheme(currentTheme, true);
-    scene.setPalette(currentPalette);
     scene.setLightDepth(currentDepth);
     scene.setIntensity(currentIntensity);
     scene.setParallax(currentParallax);
@@ -569,7 +603,9 @@ function init(): void {
       }
     } else {
       document.body.classList.remove('mode-2d');
-      fallbackEl?.classList.add('hidden');
+      if (flightSettled) {
+        fallbackEl?.classList.add('hidden');
+      }
       studio3dControls?.classList.remove('is-disabled');
 
       if (btn3dToggle) {
@@ -586,6 +622,12 @@ function init(): void {
   };
 
   set3DEnabled(is3DEnabled, false, webglAvailableOnInit ? 'manual' : 'unavailable');
+  if (fromFlight && !is3DEnabled) {
+    window.requestAnimationFrame(() => settleFlightBridge(false));
+  } else if (fromFlight) {
+    // Safety fallback in case WebGL takes longer than expected to signal onLoaded
+    window.setTimeout(() => settleFlightBridge(is3DEnabled), 750);
+  }
 
   // Light Studio collapsible dock
   const studioToggle = document.getElementById('studio-toggle') as HTMLButtonElement | null;
@@ -625,18 +667,6 @@ function init(): void {
       currentLightMode = mode;
       modeButtons.forEach((b) => b.classList.toggle('active', b === btn));
       scene?.setMode(mode);
-    });
-  });
-
-  // Palette mode buttons
-  const paletteButtons = document.querySelectorAll<HTMLButtonElement>('[data-palette]');
-  paletteButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const palette = btn.dataset.palette as PaletteMode | undefined;
-      if (!palette) return;
-      currentPalette = palette;
-      paletteButtons.forEach((b) => b.classList.toggle('active', b === btn));
-      scene?.setPalette(palette);
     });
   });
 
@@ -697,13 +727,11 @@ function init(): void {
 
   btnReset?.addEventListener('click', () => {
     currentLightMode = 'cursor';
-    currentPalette = 'frutiger';
     currentDepth = 0.18;
     currentIntensity = 1.05;
     currentParallax = true;
     scene?.reset();
     modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === 'cursor'));
-    paletteButtons.forEach((b) => b.classList.toggle('active', b.dataset.palette === 'frutiger'));
     if (sliderDepth) sliderDepth.value = '0.18';
     if (valDepth) valDepth.textContent = '0.18';
     if (sliderIntensity) sliderIntensity.value = '1.05';
