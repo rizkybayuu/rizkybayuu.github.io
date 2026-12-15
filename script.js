@@ -416,7 +416,7 @@
   function resolveProjectSection(seg) {
     if (!seg) return null;
     const key = String(seg).toLowerCase();
-    if (key === 'overview') return 'overview';
+    if (key === 'overview' || key === 'architecture' || key === 'modules' || key === 'license') return key;
     if (key === 'download' || key === 'downloads') return 'downloads';
     return null;
   }

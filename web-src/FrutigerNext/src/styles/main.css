@@ -107,8 +107,13 @@
   color: rgba(24, 32, 44, 0.74);
 }
 
-:root[data-theme='light'] .topnav a:hover {
+:root[data-theme='light'] .topnav a:hover,
+:root[data-theme='light'] .topnav a.is-active {
   color: #0e141e;
+}
+
+:root[data-theme='light'] .topnav a.is-active {
+  text-shadow: 0 0 12px rgba(78, 170, 63, 0.28);
 }
 
 :root[data-theme='light'] .pill-btn {
@@ -186,6 +191,19 @@ html {
   background: var(--bg-deep);
   color: var(--text-main);
   font-family: var(--font-ui);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.fn-scrollbar-dragging {
+  scroll-behavior: auto !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
@@ -194,6 +212,8 @@ body {
   color: var(--text-main);
   line-height: 1.6;
   overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -299,8 +319,26 @@ body {
   transition: color 0.2s ease;
 }
 
-.topnav a:hover {
+.topnav a:hover,
+.topnav a.is-active {
   color: #ffffff;
+}
+
+.topnav a.is-active {
+  position: relative;
+  text-shadow: 0 0 12px rgba(122, 217, 100, 0.45);
+}
+
+.topnav a.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--accent-green);
+  box-shadow: 0 0 8px rgba(122, 217, 100, 0.55);
 }
 
 .pill-btn {
@@ -1109,5 +1147,131 @@ code {
 @media (max-height: 520px) and (max-width: 860px) and (orientation: landscape) {
   .topnav {
     display: none;
+  }
+}
+
+/* Auto-hiding draggable right-edge scrollbar (matches ZuCompleluxe / ZuPather) */
+:root {
+  --fn-scroll-accent: #7ad964;
+  --fn-scroll-accent-rgb: 122, 217, 100;
+}
+
+.fn-edge-scrollbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  z-index: 65;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.fn-edge-scrollbar.is-hidden {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.fn-edge-track {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  right: 5px;
+  width: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  opacity: 0;
+  transition: opacity 0.28s ease, background 0.2s ease;
+  cursor: pointer;
+}
+
+.fn-edge-scrollbar.is-scrolling .fn-edge-track,
+.fn-edge-scrollbar.is-hovered .fn-edge-track,
+.fn-edge-scrollbar.is-dragging .fn-edge-track {
+  opacity: 1;
+}
+
+.fn-edge-scrollbar.is-hovered .fn-edge-track,
+.fn-edge-scrollbar.is-dragging .fn-edge-track {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.fn-edge-thumb {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 6px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: rgba(var(--fn-scroll-accent-rgb), 0.62);
+  box-shadow: 0 0 12px rgba(var(--fn-scroll-accent-rgb), 0.34);
+  cursor: grab;
+  will-change: transform, height;
+  transition: width 0.18s ease, right 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.fn-edge-scrollbar.is-hovered .fn-edge-thumb,
+.fn-edge-scrollbar.is-dragging .fn-edge-thumb {
+  width: 8px;
+  right: 1px;
+  background: rgba(var(--fn-scroll-accent-rgb), 0.88);
+  box-shadow: 0 0 18px rgba(var(--fn-scroll-accent-rgb), 0.56);
+}
+
+.fn-edge-scrollbar.is-dragging .fn-edge-thumb {
+  cursor: grabbing;
+  background: var(--fn-scroll-accent);
+  box-shadow: 0 0 22px rgba(var(--fn-scroll-accent-rgb), 0.72);
+}
+
+body.fn-scrollbar-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
+
+:root[data-theme='light'] .fn-edge-track {
+  background: rgba(20, 32, 56, 0.06);
+}
+
+:root[data-theme='light'] .fn-edge-scrollbar.is-hovered .fn-edge-track,
+:root[data-theme='light'] .fn-edge-scrollbar.is-dragging .fn-edge-track {
+  background: rgba(20, 32, 56, 0.13);
+}
+
+:root[data-theme='light'] .fn-edge-thumb {
+  background: rgba(78, 170, 63, 0.72);
+  box-shadow: 0 0 12px rgba(78, 170, 63, 0.28);
+}
+
+:root[data-theme='light'] .fn-edge-scrollbar.is-hovered .fn-edge-thumb,
+:root[data-theme='light'] .fn-edge-scrollbar.is-dragging .fn-edge-thumb {
+  background: rgba(62, 152, 48, 0.94);
+  box-shadow: 0 0 18px rgba(78, 170, 63, 0.48);
+}
+
+:root[data-theme='light'] .fn-edge-scrollbar.is-dragging .fn-edge-thumb {
+  background: #3e9830;
+  box-shadow: 0 0 22px rgba(78, 170, 63, 0.62);
+}
+
+html.clean-capture .fn-edge-scrollbar {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .studio-dock {
+    right: 16px;
+  }
+  .fn-edge-scrollbar {
+    width: 14px;
+  }
+  .fn-edge-track {
+    right: 3px;
+    width: 7px;
+  }
+  .fn-edge-thumb {
+    right: 1px;
+    width: 5px;
   }
 }

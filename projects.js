@@ -1846,7 +1846,10 @@
 
     const project = PROJECTS_DATA.find(p => p.slug === canonicalSlug) || null;
     if (project && project.standaloneUrl) {
-      window.location.assign(project.standaloneUrl);
+      const targetSec = options && options.section ? String(options.section).toLowerCase() : '';
+      const validFnSec = /^(overview|architecture|modules|license)$/.test(targetSec) ? targetSec : '';
+      const base = project.standaloneUrl.replace(/\/+$/, '');
+      window.location.assign(validFnSec ? `${base}/${validFnSec}/` : project.standaloneUrl);
       return true;
     }
 

@@ -1,5 +1,412 @@
 import { FrutigerScene, type LightMode, type PaletteMode, type ThemeMode } from './scene/FrutigerScene';
 
+const SECTION_IDS = ['overview', 'architecture', 'modules', 'license'] as const;
+type SectionId = (typeof SECTION_IDS)[number];
+
+const DEFAULT_TITLE = 'Frutiger next — Interactive 3D & Windows 11 GUI Restoration';
+const SECTION_TITLES: Record<SectionId, string> = {
+  overview: 'Overview',
+  architecture: 'Architecture',
+  modules: 'Modules',
+  license: 'License',
+};
+
+function normalizeSection(seg: string | null | undefined): SectionId | null {
+  if (!seg) return null;
+  const key = seg.trim().replace(/^#\/?/, '').toLowerCase();
+  return (SECTION_IDS as readonly string[]).includes(key) ? (key as SectionId) : null;
+}
+
+function parsePathAndSection(rawUrl: string): { basePath: string; section: SectionId | null; search: string } {
+  const url = new URL(rawUrl, window.location.origin);
+  const segs = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  const tailSec = segs.length > 0 ? normalizeSection(segs[segs.length - 1]) : null;
+  const baseSegs = tailSec ? segs.slice(0, -1) : segs;
+  const section = tailSec || normalizeSection(url.hash);
+  const basePath = baseSegs.length > 0 ? '/' + baseSegs.join('/') : '';
+  return { basePath, section, search: url.search };
+}
+
+function mountSectionUrlSync(basePath: string, initialSection: SectionId | null, initialSearch: string): void {
+  const sectionsPresent = SECTION_IDS.some((id) => document.getElementById(id) !== null);
+  if (!sectionsPresent) return;
+
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.topnav a[data-section]'));
+  const allSectionAnchors = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-section]'));
+
+  let currentSection: SectionId | null = initialSection;
+  let rafId = 0;
+  let lockTimer: number | null = null;
+  let settleTimer: number | null = null;
+  let isProgrammaticScroll = false;
+  let lockedSection: SectionId | null = null;
+  let userInteracted = false;
+
+  const buildSectionUrl = (section: SectionId | null): string => {
+    const path = section ? `${basePath}/${section}` : (basePath || '/');
+    const search = window.location.search || initialSearch || '';
+    return `${path}${search}`;
+  };
+
+  allSectionAnchors.forEach((a) => {
+    const raw = a.dataset.section;
+    const sec = raw === 'hero' ? null : normalizeSection(raw);
+    a.setAttribute('href', buildSectionUrl(sec));
+  });
+
+  const updateNavAndTitle = (section: SectionId | null): void => {
+    navLinks.forEach((a) => {
+      a.classList.toggle('is-active', a.dataset.section === section);
+    });
+    document.title = section ? `Frutiger next · ${SECTION_TITLES[section]}` : DEFAULT_TITLE;
+  };
+
+  const getElementTop = (el: HTMLElement | null): number => {
+    if (!el) return 0;
+    return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
+  };
+
+  const revealThroughSection = (section: SectionId | null): void => {
+    if (!section) return;
+    const targetIdx = SECTION_IDS.indexOf(section);
+    SECTION_IDS.slice(0, targetIdx + 1).forEach((id) => {
+      const secEl = document.getElementById(id);
+      secEl?.querySelectorAll<HTMLElement>('.reveal').forEach((r) => r.classList.add('visible'));
+    });
+  };
+
+  const detectActiveSection = (): SectionId | null => {
+    const scrollY = window.scrollY;
+    const clientH = window.innerHeight || document.documentElement.clientHeight;
+    const scrollH = document.documentElement.scrollHeight;
+    if (scrollH > clientH && scrollY + clientH >= scrollH - 28) {
+      return 'license';
+    }
+    const probeY = scrollY + clientH * 0.42;
+    for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
+      const id = SECTION_IDS[i];
+      const el = document.getElementById(id);
+      if (el && probeY >= getElementTop(el)) {
+        return id;
+      }
+    }
+    return null;
+  };
+
+  const syncUrl = (section: SectionId | null, push: boolean): void => {
+    currentSection = section;
+    updateNavAndTitle(section);
+    if (window.location.protocol === 'file:' || !window.history || typeof window.history.replaceState !== 'function') {
+      return;
+    }
+    const targetUrl = buildSectionUrl(section);
+    const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+    if (currentUrl === targetUrl) return;
+    try {
+      if (push && typeof window.history.pushState === 'function') {
+        window.history.pushState({ section }, '', targetUrl);
+      } else {
+        window.history.replaceState({ section }, '', targetUrl);
+      }
+    } catch { /* ignore history restrictions */ }
+  };
+
+  const clearLock = (): void => {
+    if (lockTimer !== null) {
+      window.clearTimeout(lockTimer);
+      lockTimer = null;
+    }
+    isProgrammaticScroll = false;
+    lockedSection = null;
+  };
+
+  const getTargetTop = (section: SectionId | null): number => {
+    if (!section) return 0;
+    return getElementTop(document.getElementById(section));
+  };
+
+  const scrollToSection = (
+    section: SectionId | null,
+    opts: { push?: boolean; instant?: boolean; syncUrl?: boolean } = {}
+  ): void => {
+    const targetSec = normalizeSection(section);
+    const targetTop = getTargetTop(targetSec);
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const instant = Boolean(opts.instant) || reducedMotion;
+
+    revealThroughSection(targetSec);
+
+    if (opts.syncUrl !== false) {
+      syncUrl(targetSec, Boolean(opts.push));
+    } else {
+      currentSection = targetSec;
+      updateNavAndTitle(targetSec);
+    }
+
+    clearLock();
+    isProgrammaticScroll = true;
+    lockedSection = targetSec;
+    if (instant) {
+      window.scrollTo(0, targetTop);
+      lockTimer = window.setTimeout(clearLock, 120);
+    } else {
+      lockTimer = window.setTimeout(clearLock, 1000);
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }
+  };
+
+  const evaluateScroll = (): void => {
+    rafId = 0;
+    if (isProgrammaticScroll) {
+      const targetTop = getTargetTop(lockedSection);
+      if (Math.abs(window.scrollY - targetTop) <= 8) {
+        clearLock();
+      }
+      return;
+    }
+    const detected = detectActiveSection();
+    if (detected !== currentSection) {
+      syncUrl(detected, false);
+    }
+  };
+
+  const onScroll = (): void => {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(evaluateScroll);
+  };
+
+  const onManualInput = (e: Event): void => {
+    if (e.type === 'pointerdown') {
+      const bar = document.getElementById('fn-edge-scrollbar');
+      const target = e.target as Node | null;
+      if (!bar || !target || (target !== bar && !bar.contains(target))) return;
+    } else if (e.type === 'keydown' && e instanceof KeyboardEvent) {
+      if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) {
+        return;
+      }
+    }
+    userInteracted = true;
+    clearLock();
+  };
+
+  allSectionAnchors.forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      const raw = a.dataset.section;
+      const targetSec = raw === 'hero' ? null : normalizeSection(raw);
+      scrollToSection(targetSec, { push: true });
+    });
+  });
+
+  window.addEventListener('popstate', () => {
+    const parsed = parsePathAndSection(window.location.pathname + window.location.search + window.location.hash);
+    scrollToSection(parsed.section, { syncUrl: false });
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('wheel', onManualInput, { passive: true });
+  window.addEventListener('touchstart', onManualInput, { passive: true });
+  window.addEventListener('pointerdown', onManualInput, { passive: true });
+  window.addEventListener('keydown', onManualInput, { passive: true });
+
+  syncUrl(initialSection, false);
+
+  if (initialSection) {
+    window.requestAnimationFrame(() => {
+      scrollToSection(initialSection, { instant: true, syncUrl: false });
+    });
+    settleTimer = window.setTimeout(() => {
+      settleTimer = null;
+      if (!userInteracted && currentSection) {
+        const targetTop = getTargetTop(currentSection);
+        if (Math.abs(window.scrollY - targetTop) > 4) {
+          window.scrollTo(0, targetTop);
+        }
+      }
+    }, 140);
+    void settleTimer;
+  }
+}
+
+function mountEdgeScrollbar(): () => void {
+  const existing = document.getElementById('fn-edge-scrollbar');
+  if (existing && existing.parentNode) {
+    existing.parentNode.removeChild(existing);
+  }
+
+  const barEl = document.createElement('div');
+  barEl.className = 'fn-edge-scrollbar is-hidden';
+  barEl.id = 'fn-edge-scrollbar';
+  barEl.setAttribute('aria-hidden', 'true');
+
+  const trackEl = document.createElement('div');
+  trackEl.className = 'fn-edge-track';
+  const thumbEl = document.createElement('div');
+  thumbEl.className = 'fn-edge-thumb';
+  thumbEl.id = 'fn-edge-thumb';
+
+  trackEl.appendChild(thumbEl);
+  barEl.appendChild(trackEl);
+  document.body.appendChild(barEl);
+
+  let rafId = 0;
+  let hideTimer: number | null = null;
+  let isHovering = false;
+  let isDragging = false;
+  let dragStartY = 0;
+  let dragStartScrollY = 0;
+  let thumbHeight = 48;
+  let maxTravel = 1;
+
+  const getMetrics = () => {
+    const clientH = window.innerHeight || document.documentElement.clientHeight;
+    const scrollH = document.documentElement.scrollHeight;
+    return { clientH, scrollH, maxScroll: scrollH - clientH };
+  };
+
+  const syncThumb = (): void => {
+    rafId = 0;
+    const { clientH, scrollH, maxScroll } = getMetrics();
+    if (maxScroll <= 2) {
+      barEl.classList.add('is-hidden');
+      return;
+    }
+    barEl.classList.remove('is-hidden');
+    const trackH = trackEl.clientHeight || Math.max(100, clientH - 28);
+    thumbHeight = Math.max(44, Math.min(Math.round(trackH * 0.5), Math.round((clientH / scrollH) * trackH)));
+    maxTravel = Math.max(1, trackH - thumbHeight);
+    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    thumbEl.style.height = `${thumbHeight}px`;
+    thumbEl.style.transform = `translate3d(0, ${(ratio * maxTravel).toFixed(1)}px, 0)`;
+  };
+
+  const scheduleSync = (): void => {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(syncThumb);
+  };
+
+  const showForScroll = (): void => {
+    barEl.classList.add('is-scrolling');
+    if (hideTimer !== null) window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => {
+      barEl.classList.remove('is-scrolling');
+      hideTimer = null;
+    }, 950);
+  };
+
+  const onScroll = (): void => {
+    scheduleSync();
+    showForScroll();
+  };
+
+  const onEnter = (): void => {
+    isHovering = true;
+    barEl.classList.add('is-hovered');
+    scheduleSync();
+  };
+
+  const onLeave = (): void => {
+    isHovering = false;
+    barEl.classList.remove('is-hovered');
+  };
+
+  const onPointerMove = (e: PointerEvent): void => {
+    if (!isDragging) return;
+    const { maxScroll } = getMetrics();
+    if (maxScroll <= 0) return;
+    const deltaY = e.clientY - dragStartY;
+    const targetY = Math.max(0, Math.min(maxScroll, dragStartScrollY + (deltaY / maxTravel) * maxScroll));
+    window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
+  };
+
+  const endDrag = (): void => {
+    if (!isDragging) return;
+    isDragging = false;
+    barEl.classList.remove('is-dragging');
+    document.documentElement.classList.remove('fn-scrollbar-dragging');
+    document.body.classList.remove('fn-scrollbar-dragging');
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', endDrag);
+    window.removeEventListener('pointercancel', endDrag);
+    if (!isHovering) {
+      showForScroll();
+    }
+  };
+
+  const onPointerDown = (e: PointerEvent): void => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    syncThumb();
+    const { maxScroll } = getMetrics();
+    if (maxScroll <= 2) return;
+
+    if (e.target !== thumbEl) {
+      const trackRect = trackEl.getBoundingClientRect();
+      const clickY = e.clientY - trackRect.top;
+      const ratio = Math.max(0, Math.min(1, (clickY - thumbHeight / 2) / maxTravel));
+      window.scrollTo({ top: ratio * maxScroll, behavior: 'instant' as ScrollBehavior });
+      syncThumb();
+    }
+
+    isDragging = true;
+    dragStartY = e.clientY;
+    dragStartScrollY = window.scrollY;
+    barEl.classList.add('is-dragging');
+    document.documentElement.classList.add('fn-scrollbar-dragging');
+    document.body.classList.add('fn-scrollbar-dragging');
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  barEl.addEventListener('pointerenter', onEnter);
+  barEl.addEventListener('pointerleave', onLeave);
+  barEl.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('resize', scheduleSync, { passive: true });
+
+  let resizeObserver: ResizeObserver | null = null;
+  if ('ResizeObserver' in window) {
+    resizeObserver = new ResizeObserver(scheduleSync);
+    resizeObserver.observe(document.body);
+  }
+
+  scheduleSync();
+
+  return () => {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (hideTimer !== null) {
+      window.clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    if (isDragging) {
+      endDrag();
+    } else {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+      document.documentElement.classList.remove('fn-scrollbar-dragging');
+      document.body.classList.remove('fn-scrollbar-dragging');
+    }
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+    window.removeEventListener('scroll', onScroll);
+    barEl.removeEventListener('pointerenter', onEnter);
+    barEl.removeEventListener('pointerleave', onLeave);
+    barEl.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('resize', scheduleSync);
+    if (barEl.parentNode) {
+      barEl.parentNode.removeChild(barEl);
+    }
+  };
+}
+
 function isWebGLAvailable(): boolean {
   try {
     const testCanvas = document.createElement('canvas');
@@ -17,7 +424,19 @@ function init(): void {
   const loadingBadge = document.getElementById('loading-badge');
   const fallbackEl = document.getElementById('webgl-fallback');
 
-  const params = new URLSearchParams(window.location.search);
+  let savedRedirect: string | null = null;
+  try {
+    savedRedirect = window.sessionStorage.getItem('fn_redirect');
+    if (savedRedirect) window.sessionStorage.removeItem('fn_redirect');
+  } catch { /* ignore storage errors */ }
+
+  const rawEntry =
+    savedRedirect && savedRedirect.startsWith('/') && !savedRedirect.startsWith('//')
+      ? savedRedirect
+      : window.location.pathname + window.location.search + window.location.hash;
+  const parsedRoute = parsePathAndSection(rawEntry);
+
+  const params = new URLSearchParams(parsedRoute.search || window.location.search);
   const cleanMode = params.get('clean') === '1';
   if (cleanMode) {
     document.documentElement.classList.add('clean-capture');
@@ -207,7 +626,11 @@ function init(): void {
     reveals.forEach((el) => el.classList.add('visible'));
   }
 
+  const cleanupEdgeScrollbar = mountEdgeScrollbar();
+  mountSectionUrlSync(parsedRoute.basePath, parsedRoute.section, parsedRoute.search);
+
   window.addEventListener('beforeunload', () => {
+    cleanupEdgeScrollbar();
     scene?.dispose();
   });
 }
