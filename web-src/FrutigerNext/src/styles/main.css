@@ -1132,6 +1132,35 @@ code {
     width: 9px;
     height: 9px;
   }
+
+  .hero-hint {
+    left: 20px;
+    transform: none;
+  }
+
+  body.wallpaper-mode .hero-hint,
+  html.fn-flight-entering .hero-hint {
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 860px) {
+  .hero-hint {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+  }
+
+  body.wallpaper-mode .hero-hint,
+  html.fn-flight-entering .hero-hint {
+    transform: translateX(-50%) translateY(8px);
+  }
+
+  .studio-dock {
+    right: 16px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 720px) {
@@ -1168,7 +1197,7 @@ code {
   }
 
   .hero-hint {
-    bottom: calc(14px + env(safe-area-inset-bottom));
+    bottom: calc(60px + env(safe-area-inset-bottom));
     font-size: 0.74rem;
     padding: 6px 12px;
     gap: 7px;
@@ -1177,8 +1206,8 @@ code {
   }
 
   .studio-dock {
-    right: 12px;
-    bottom: calc(60px + env(safe-area-inset-bottom));
+    right: 16px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
   }
 
   .studio-toggle {
@@ -1275,7 +1304,14 @@ code {
     transform: none;
     padding: 5px 12px;
     font-size: 0.74rem;
-    max-width: calc(100vw - 245px);
+    max-width: calc(100vw - 260px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.wallpaper-mode .hero-hint,
+  html.fn-flight-entering .hero-hint {
+    transform: translateY(8px);
   }
 
   .studio-dock {
