@@ -1,4 +1,6 @@
 import { FrutigerScene, type LightMode, type PaletteMode, type ThemeMode } from './scene/FrutigerScene';
+import wallpaperDarkUrl from './assets/wallpapers/frutigernext_dark.webp';
+import wallpaperLightUrl from './assets/wallpapers/frutigernext_light.webp';
 
 const SECTION_IDS = ['overview', 'architecture', 'modules', 'license'] as const;
 type SectionId = (typeof SECTION_IDS)[number];
@@ -446,24 +448,59 @@ function init(): void {
   let currentTheme: ThemeMode = params.get('theme') === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = currentTheme;
 
-  let scene: FrutigerScene | null = null;
+  let currentLightMode: LightMode = 'cursor';
+  let currentPalette: PaletteMode = 'frutiger';
+  let currentDepth = 0.18;
+  let currentIntensity = 1.05;
+  let currentParallax = true;
 
-  if (!canvas || !isWebGLAvailable()) {
-    loadingBadge?.classList.add('done');
-    fallbackEl?.classList.remove('hidden');
-  } else {
+  const fallbackImgDark = document.getElementById('fallback-img-dark') as HTMLImageElement | null;
+  const fallbackImgLight = document.getElementById('fallback-img-light') as HTMLImageElement | null;
+  const hintStaticEl = document.getElementById('hint-static');
+  const btn3dToggle = document.getElementById('btn-3d-toggle') as HTMLButtonElement | null;
+  const label3dToggle = document.getElementById('label-3d-toggle');
+  const panel3dLabel = document.getElementById('panel-3d-label');
+  const chk3dEnabled = document.getElementById('chk-3d-enabled') as HTMLInputElement | null;
+  const studio3dControls = document.getElementById('studio-3d-controls');
+
+  let scene: FrutigerScene | null = null;
+  let webglFailed = false;
+  let fallbackLoaded = false;
+
+  const ensureFallbackImagesLoaded = (): void => {
+    if (fallbackLoaded) return;
+    fallbackLoaded = true;
+    if (fallbackImgDark && !fallbackImgDark.src) fallbackImgDark.src = wallpaperDarkUrl;
+    if (fallbackImgLight && !fallbackImgLight.src) fallbackImgLight.src = wallpaperLightUrl;
+  };
+
+  const webglAvailableOnInit = Boolean(canvas && isWebGLAvailable());
+  const param3d = params.get('3d');
+  let stored3dOff = false;
+  try {
+    stored3dOff = window.localStorage.getItem('fn_3d_disabled') === '1';
+  } catch { /* ignore storage errors */ }
+
+  let is3DEnabled = webglAvailableOnInit && (param3d !== '0') && (param3d === '1' || !stored3dOff);
+
+  const createSceneInstance = (): void => {
+    if (!canvas || scene) return;
+    loadingBadge?.classList.remove('hidden', 'done');
     scene = new FrutigerScene(canvas, {
       onLoaded: () => {
         loadingBadge?.classList.add('done');
         window.setTimeout(() => loadingBadge?.classList.add('hidden'), 400);
       },
       onError: () => {
-        loadingBadge?.classList.add('done');
-        fallbackEl?.classList.remove('hidden');
+        webglFailed = true;
+        set3DEnabled(false, false, 'unavailable');
       },
     });
     scene.setTheme(currentTheme, true);
-
+    scene.setPalette(currentPalette);
+    scene.setLightDepth(currentDepth);
+    scene.setIntensity(currentIntensity);
+    scene.setParallax(currentParallax);
     if (cleanMode) {
       scene.setMode('static');
       const lx = params.get('lx');
@@ -475,8 +512,80 @@ function init(): void {
           scene.setStaticLightXY(px, py);
         }
       }
+    } else {
+      scene.setMode(currentLightMode);
     }
-  }
+  };
+
+  const set3DEnabled = (
+    enabled: boolean,
+    persist = true,
+    reason?: 'unavailable' | 'manual'
+  ): void => {
+    const canRunWebGL = webglAvailableOnInit && !webglFailed;
+    const targetEnabled = canRunWebGL && enabled;
+    const effectiveReason: 'unavailable' | 'manual' =
+      !canRunWebGL ? 'unavailable' : (reason || 'manual');
+
+    is3DEnabled = targetEnabled;
+
+    if (!canRunWebGL) {
+      if (btn3dToggle) btn3dToggle.disabled = true;
+      if (chk3dEnabled) chk3dEnabled.disabled = true;
+      if (panel3dLabel) panel3dLabel.textContent = 'Interactive 3D (Unavailable)';
+    } else {
+      if (btn3dToggle) btn3dToggle.disabled = false;
+      if (chk3dEnabled) chk3dEnabled.disabled = false;
+      if (panel3dLabel) panel3dLabel.textContent = 'Interactive 3D (WebGL)';
+    }
+
+    if (!targetEnabled) {
+      if (scene) {
+        scene.dispose();
+        scene = null;
+      }
+      loadingBadge?.classList.add('done', 'hidden');
+      ensureFallbackImagesLoaded();
+      fallbackEl?.classList.remove('hidden');
+      document.body.classList.add('mode-2d');
+      studio3dControls?.classList.add('is-disabled');
+
+      if (btn3dToggle) {
+        btn3dToggle.setAttribute('aria-pressed', 'false');
+        btn3dToggle.classList.add('is-off');
+      }
+      if (label3dToggle) {
+        label3dToggle.textContent = effectiveReason === 'unavailable' ? '2D Mode' : '3D Off';
+      }
+      if (chk3dEnabled) chk3dEnabled.checked = false;
+      if (hintStaticEl) {
+        hintStaticEl.textContent =
+          effectiveReason === 'unavailable'
+            ? 'Static wallpaper mode (WebGL unavailable)'
+            : 'Static 2D wallpaper (3D off)';
+      }
+      if (persist && canRunWebGL) {
+        try { window.localStorage.setItem('fn_3d_disabled', '1'); } catch { /* ignore */ }
+      }
+    } else {
+      document.body.classList.remove('mode-2d');
+      fallbackEl?.classList.add('hidden');
+      studio3dControls?.classList.remove('is-disabled');
+
+      if (btn3dToggle) {
+        btn3dToggle.setAttribute('aria-pressed', 'true');
+        btn3dToggle.classList.remove('is-off');
+      }
+      if (label3dToggle) label3dToggle.textContent = '3D On';
+      if (chk3dEnabled) chk3dEnabled.checked = true;
+      if (persist) {
+        try { window.localStorage.setItem('fn_3d_disabled', '0'); } catch { /* ignore */ }
+      }
+      createSceneInstance();
+    }
+  };
+
+  set3DEnabled(is3DEnabled, false, webglAvailableOnInit ? 'manual' : 'unavailable');
 
   // Light Studio collapsible dock
   const studioToggle = document.getElementById('studio-toggle') as HTMLButtonElement | null;
@@ -494,12 +603,26 @@ function init(): void {
     }
   });
 
+  btn3dToggle?.addEventListener('click', () => {
+    if (!webglAvailableOnInit || webglFailed) return;
+    set3DEnabled(!is3DEnabled, true, 'manual');
+  });
+
+  chk3dEnabled?.addEventListener('change', () => {
+    if (!webglAvailableOnInit || webglFailed) {
+      chk3dEnabled.checked = false;
+      return;
+    }
+    set3DEnabled(chk3dEnabled.checked, true, 'manual');
+  });
+
   // Light mode buttons
   const modeButtons = document.querySelectorAll<HTMLButtonElement>('[data-mode]');
   modeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const mode = btn.dataset.mode as LightMode | undefined;
       if (!mode) return;
+      currentLightMode = mode;
       modeButtons.forEach((b) => b.classList.toggle('active', b === btn));
       scene?.setMode(mode);
     });
@@ -511,6 +634,7 @@ function init(): void {
     btn.addEventListener('click', () => {
       const palette = btn.dataset.palette as PaletteMode | undefined;
       if (!palette) return;
+      currentPalette = palette;
       paletteButtons.forEach((b) => b.classList.toggle('active', b === btn));
       scene?.setPalette(palette);
     });
@@ -526,18 +650,21 @@ function init(): void {
 
   sliderDepth?.addEventListener('input', () => {
     const val = parseFloat(sliderDepth.value);
+    currentDepth = val;
     if (valDepth) valDepth.textContent = val.toFixed(2);
     scene?.setLightDepth(val);
   });
 
   sliderIntensity?.addEventListener('input', () => {
     const val = parseFloat(sliderIntensity.value);
+    currentIntensity = val;
     if (valIntensity) valIntensity.textContent = val.toFixed(2);
     scene?.setIntensity(val);
   });
 
   chkParallax?.addEventListener('change', () => {
-    scene?.setParallax(chkParallax.checked);
+    currentParallax = chkParallax.checked;
+    scene?.setParallax(currentParallax);
   });
 
   // Theme mode switcher (topbar button, Light Studio buttons & keyboard shortcut 'T')
@@ -569,6 +696,11 @@ function init(): void {
   });
 
   btnReset?.addEventListener('click', () => {
+    currentLightMode = 'cursor';
+    currentPalette = 'frutiger';
+    currentDepth = 0.18;
+    currentIntensity = 1.05;
+    currentParallax = true;
     scene?.reset();
     modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === 'cursor'));
     paletteButtons.forEach((b) => b.classList.toggle('active', b.dataset.palette === 'frutiger'));

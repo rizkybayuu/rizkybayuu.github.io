@@ -9,8 +9,8 @@
     />
     <title>Frutiger next — Interactive 3D &amp; Windows 11 GUI Restoration</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script type="module" crossorigin src="./assets/index-BCMHfkt5.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-6tBQi2QA.css">
+    <script type="module" crossorigin src="./assets/index-lNvonYkR.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DT4QQgwW.css">
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -139,31 +139,43 @@
           <span>Initializing 3D glass shader…</span>
         </div>
 
-        <div class="webgl-fallback hidden" id="webgl-fallback">
-          <div class="fallback-card">
-            <h2>WebGL Unavailable</h2>
-            <p>Interactive 3D stained-glass lighting requires a WebGL-enabled browser.</p>
-          </div>
+        <div class="webgl-fallback hidden" id="webgl-fallback" aria-label="Frutiger NEXT static wallpaper">
+          <img class="fallback-wallpaper fallback-wallpaper-dark" id="fallback-img-dark" alt="Frutiger NEXT Dark wallpaper" decoding="async" />
+          <img class="fallback-wallpaper fallback-wallpaper-light" id="fallback-img-light" alt="Frutiger NEXT Light wallpaper" decoding="async" />
         </div>
 
         <div class="hero-hint" id="hero-hint">
           <span class="hint-desktop">Move cursor to steer light &bull; Click glass to pulse</span>
           <span class="hint-touch">Drag glass to steer light &bull; Tap to pulse</span>
+          <span class="hint-static" id="hint-static">Static 2D mode (3D off)</span>
           <span class="sep">&bull;</span>
           <a href="./overview" data-section="overview" class="hint-link">Explore &darr;</a>
         </div>
 
         <aside class="studio-dock" id="studio-dock" aria-label="Light Studio Controls">
-          <button
-            type="button"
-            class="studio-toggle"
-            id="studio-toggle"
-            aria-expanded="false"
-            aria-controls="studio-panel"
-          >
-            <span class="studio-orb" aria-hidden="true"></span>
-            <span>Light Studio</span>
-          </button>
+          <div class="dock-bar">
+            <button
+              type="button"
+              class="studio-toggle dock-3d-btn"
+              id="btn-3d-toggle"
+              aria-pressed="true"
+              title="Toggle Interactive 3D WebGL Rendering"
+            >
+              <span class="dot-3d" aria-hidden="true"></span>
+              <span id="label-3d-toggle">3D On</span>
+            </button>
+
+            <button
+              type="button"
+              class="studio-toggle"
+              id="studio-toggle"
+              aria-expanded="false"
+              aria-controls="studio-panel"
+            >
+              <span class="studio-orb" aria-hidden="true"></span>
+              <span>Light Studio</span>
+            </button>
+          </div>
 
           <div class="studio-panel" id="studio-panel" hidden>
             <div class="studio-header">
@@ -179,48 +191,56 @@
               </div>
             </div>
 
-            <div class="control-group">
-              <span class="control-label">Light Mode</span>
-              <div class="segmented" role="group" aria-label="Light Mode">
-                <button type="button" class="seg-btn active" data-mode="cursor">Cursor</button>
-                <button type="button" class="seg-btn" data-mode="orbit">Orbit</button>
-                <button type="button" class="seg-btn" data-mode="static">Static</button>
-              </div>
-            </div>
-
-            <div class="control-group">
-              <span class="control-label">Pane Palette</span>
-              <div class="segmented" role="group" aria-label="Pane Palette">
-                <button type="button" class="seg-btn active" data-palette="frutiger">Frutiger NEXT</button>
-                <button type="button" class="seg-btn" data-palette="luna">Classic Luna</button>
-              </div>
-            </div>
-
-            <div class="control-group">
-              <div class="control-row">
-                <label class="control-label" for="slider-depth">Light Z-Depth</label>
-                <span class="control-val" id="val-depth">0.18</span>
-              </div>
-              <input id="slider-depth" type="range" min="-0.5" max="3.4" step="0.05" value="0.18" />
-              <div class="range-hints">
-                <span>Backlit Caustics</span>
-                <span>Front Gloss</span>
-              </div>
-            </div>
-
-            <div class="control-group">
-              <div class="control-row">
-                <label class="control-label" for="slider-intensity">Light Intensity</label>
-                <span class="control-val" id="val-intensity">1.05</span>
-              </div>
-              <input id="slider-intensity" type="range" min="0.4" max="2.0" step="0.05" value="1.05" />
-            </div>
-
-            <label class="toggle-row">
-              <span>3D Tilt Parallax</span>
-              <input type="checkbox" id="chk-parallax" checked />
+            <label class="toggle-row" id="row-3d-toggle">
+              <span id="panel-3d-label">Interactive 3D (WebGL)</span>
+              <input type="checkbox" id="chk-3d-enabled" checked />
               <span class="switch-ui"></span>
             </label>
+
+            <div class="studio-3d-controls" id="studio-3d-controls">
+              <div class="control-group">
+                <span class="control-label">Light Mode</span>
+                <div class="segmented" role="group" aria-label="Light Mode">
+                  <button type="button" class="seg-btn active" data-mode="cursor">Cursor</button>
+                  <button type="button" class="seg-btn" data-mode="orbit">Orbit</button>
+                  <button type="button" class="seg-btn" data-mode="static">Static</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">Pane Palette</span>
+                <div class="segmented" role="group" aria-label="Pane Palette">
+                  <button type="button" class="seg-btn active" data-palette="frutiger">Frutiger NEXT</button>
+                  <button type="button" class="seg-btn" data-palette="luna">Classic Luna</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-row">
+                  <label class="control-label" for="slider-depth">Light Z-Depth</label>
+                  <span class="control-val" id="val-depth">0.18</span>
+                </div>
+                <input id="slider-depth" type="range" min="-0.5" max="3.4" step="0.05" value="0.18" />
+                <div class="range-hints">
+                  <span>Backlit Caustics</span>
+                  <span>Front Gloss</span>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-row">
+                  <label class="control-label" for="slider-intensity">Light Intensity</label>
+                  <span class="control-val" id="val-intensity">1.05</span>
+                </div>
+                <input id="slider-intensity" type="range" min="0.4" max="2.0" step="0.05" value="1.05" />
+              </div>
+
+              <label class="toggle-row">
+                <span>3D Tilt Parallax</span>
+                <input type="checkbox" id="chk-parallax" checked />
+                <span class="switch-ui"></span>
+              </label>
+            </div>
           </div>
         </aside>
       </section>
